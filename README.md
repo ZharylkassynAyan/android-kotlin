@@ -18,30 +18,146 @@ Built with **Kotlin, Jetpack Compose, Koin, Firebase, and Retrofit**.
 - **Analytics:** Tracks screen views and actions such as adding a favourite or marking a game as played.
 
 ---
+# GameVault Architecture
 
-## Architecture & Code Structure
+GameVault is built using **Clean Architecture**, **MVVM (Model-View-ViewModel)** and **UDF (Unidirectional Data Flow)**. Koin is used for Dependency Injection.
 
-The project uses Clean Architecture and MVVM. The code is divided into separate layers to make it easier to manage and update.
+The project is divided into four main layers: Presentation, Domain, Data and Dependency Injection.
 
-Koin is used to create and provide dependencies between classes.
+## Architecture Diagram
 
 ```mermaid
 graph TD
-    UI[Presentation: Compose + ViewModels] --> Domain[Domain: UseCases + Interfaces + Models]
-    Domain --> Data[Data: Repositories + Retrofit + Room + Firestore]
-    DI[Koin Modules] --> UI
-    DI --> Domain
-    DI --> Data
+    subgraph Presentation Layer
+        UI[Compose Screens and Components]
+        VM[ViewModels]
+    end
+
+    subgraph Domain Layer
+        UC[Use Cases]
+        RI[Repository Interfaces]
+        DM[Domain Models]
+    end
+
+    subgraph Data Layer
+        Impl[Repository Implementations]
+        Remote[Retrofit and Firebase]
+        Local[Room and SharedPreferences]
+    end
+
+    subgraph Dependency Injection
+        Koin[AppModules.kt]
+    end
+
+    UI --> VM
+    VM --> UC
+    VM --> RI
+    UC --> RI
+    Impl -.implements.-> RI
+    Impl --> Remote
+    Impl --> Local
+    Koin -.provides dependencies.-> VM
+    Koin -.provides dependencies.-> Impl
 ```
 
-### Main Folders
+## Architecture Layers
 
-- `presentation/` — ViewModels and UI states, for example `LoginViewModel`, `FavouritesViewModel`, `GameViewModel`, and `LocationViewModel`.
-- `domain/` — Main app models, repository interfaces, and Use Cases such as `GetGamesUseCase` and `ToggleFavouriteUseCase`.
-- `data/` — Repository implementations, Retrofit API, Room database (`AppDatabase`, `GameDao`), and Firestore data classes.
-- `di/` — Koin configuration in `AppModules.kt`.
-- `ui/` — Compose screens, reusable UI components, and Material 3 theme.
+### 1. Presentation Layer
 
+This layer contains the user interface and ViewModels.
+
+- **Jetpack Compose UI:** Builds application screens and reusable components. The UI displays data from `UiState` and sends user actions to ViewModels.
+- **ViewModels:** Manage screen states using `StateFlow<UiState>`. They perform background operations with `viewModelScope`, handle errors and send events to Firebase Analytics.
+
+### 2. Domain Layer
+
+This layer contains the main application logic. It is written in pure Kotlin and does not depend on Android, Room, Retrofit or Firebase.
+
+- **Models:** `Game`, `Favourite` and `WorkshopItem` represent the main objects used in the application.
+- **Repository Interfaces:** Define what data the application needs and which operations are available. They do not depend on how the data is stored or received.
+- **Use Cases:** Handle specific operations, such as getting games, changing favourites, filtering games and validating login information.
+
+### 3. Data Layer
+
+This layer handles receiving, storing and updating application data.
+
+- **Repository Implementations:** Implement the interfaces from the Domain layer and connect the application logic with data sources.
+- **Remote Sources:**
+   - `RetrofitClient` and `GameApiService` handle requests to the REST API.
+   - `FirebaseAuth` handles user authentication.
+   - `FirebaseFirestore` stores and synchronizes favourite games in `users/{uid}/favourites`.
+   - `FirebaseMessaging` handles push notifications.
+- **Local Sources:**
+   - `AppDatabase` and `GameDao` use Room to store a local cache of games.
+   - `SharedPreferences` stores local application settings.
+
+### 4. Dependency Injection
+
+The project uses **Koin** for Dependency Injection.
+
+`AppModules.kt` creates and connects the required objects, including databases, network clients, repositories, Use Cases and ViewModels. This helps manage dependencies between different parts of the application.
+
+---
+
+# Project Structure
+
+```text
+com.example.gamevault/
+│
+├── GameVaultApp.kt
+├── MainActivity.kt
+├── Notifications.kt
+├── PushService.kt
+│
+├── di/
+│   └── AppModules.kt
+│
+├── domain/
+│   ├── model/
+│   │   ├── Game.kt
+│   │   ├── Favourite.kt
+│   │   └── WorkshopItem.kt
+│   │
+│   ├── repository/
+│   │   ├── AuthRepository.kt
+│   │   ├── FavouritesRepository.kt
+│   │   ├── GameRepository.kt
+│   │   ├── SettingsRepository.kt
+│   │   └── UserPreferencesRepository.kt
+│   │
+│   └── usecase/
+│       ├── GetGamesUseCase.kt
+│       ├── ToggleFavouriteUseCase.kt
+│       ├── FilterGamesUseCase.kt
+│       └── ValidateCredentialsUseCase.kt
+│
+├── data/
+│   ├── local/
+│   │   ├── AppDatabase.kt
+│   │   ├── GameDao.kt
+│   │   └── GameEntity.kt
+│   │
+│   ├── remote/
+│   │   ├── GameApiService.kt
+│   │   ├── GameDto.kt
+│   │   ├── FavouriteDto.kt
+│   │   └── RetrofitClient.kt
+│   │
+│   └── repository/
+│       ├── AuthRepositoryImpl.kt
+│       ├── FavouritesRepositoryImpl.kt
+│       ├── GameRepositoryImpl.kt
+│       ├── SettingsRepositoryImpl.kt
+│       └── UserPreferencesRepositoryImpl.kt
+│
+├── presentation/
+│   ├── FavouritesViewModel.kt
+│   ├── FavouritesUiState.kt
+│   ├── GameViewModel.kt
+│   ├── GameUiState.kt
+│   ├── LocationViewModel.kt
+│   ├── LocationUiState.kt
+│   ├── Login
 ---
 
 ## Technologies Used
