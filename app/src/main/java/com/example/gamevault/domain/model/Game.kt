@@ -1,4 +1,4 @@
-package com.example.gamevault.model
+package com.example.gamevault.domain.model
 
 data class Game(
     val id: Int,

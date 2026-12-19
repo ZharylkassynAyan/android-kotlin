@@ -1,14 +1,19 @@
 package com.example.gamevault.viewmodel
 
-import com.example.gamevault.model.Game
+import com.example.gamevault.domain.model.Game
 
-data class GameUiState(
-    val isLoading: Boolean = true,
-    val errorMessage: String? = null,
-    val games: List<Game> = emptyList(),           // after search + genre filter
-    val favouriteGames: List<Game> = emptyList(),
-    val genres: List<String> = listOf("All"),
-    val searchQuery: String = "",
-    val selectedGenre: String = "All",
-    val favouriteIds: Set<Int> = emptySet()
-)
+sealed interface GameUiState {
+    data object Loading : GameUiState
+    data class Error(val message: String) : GameUiState
+    data class Success(
+        val games: List<Game>,
+        val allGames: List<Game> = emptyList(),
+        val favouriteGames: List<Game> = emptyList(),
+        val genres: List<String> = listOf("All"),
+        val searchQuery: String = "",
+        val selectedGenre: String = "All",
+        val favouriteIds: Set<Int> = emptySet()
+    ) : GameUiState
+}
+
+typealias GamesUiState = GameUiState

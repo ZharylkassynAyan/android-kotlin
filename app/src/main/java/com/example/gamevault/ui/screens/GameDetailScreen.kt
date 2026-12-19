@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -32,7 +33,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.gamevault.model.Game
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.presentation.FavouritesUiState
+import com.example.gamevault.presentation.FavouritesViewModel
 import com.example.gamevault.ui.components.EmptyState
 import com.example.gamevault.ui.components.InfoCard
 import com.example.gamevault.ui.components.SectionHeader
@@ -43,16 +46,21 @@ import com.example.gamevault.viewmodel.GameViewModel
 
 @Composable
 fun GameDetailRoute(
-    viewModel: GameViewModel,
+    gameViewModel: GameViewModel,
+    favouritesViewModel: FavouritesViewModel,
     gameId: Int,
     onBackClick: () -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val favouritesState by favouritesViewModel.state.collectAsStateWithLifecycle()
+    val game = gameViewModel.getGame(gameId)
+
+    LaunchedEffect(Unit) { favouritesViewModel.logScreen("game_details") }
+
     GameDetailScreen(
-        game = viewModel.getGame(gameId),
-        isFavourite = gameId in uiState.favouriteIds,
+        game = game,
+        isFavourite = gameId in (favouritesState as? FavouritesUiState.Success)?.ids.orEmpty(),
         onBackClick = onBackClick,
-        onToggleFavourite = { viewModel.onFavouriteClick(gameId) }
+        onToggleFavourite = { game?.let { favouritesViewModel.onFavouriteClick(it) } }
     )
 }
 

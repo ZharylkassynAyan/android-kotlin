@@ -1,0 +1,4023 @@
+This file is a merged representation of a subset of the codebase, containing specifically included files, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Only files matching these patterns are included: app/src/**/*.kt, app/src/**/*.xml, **/*.gradle.kts
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+app/
+  src/
+    androidTest/
+      java/
+        com/
+          example/
+            gamevault/
+              ExampleInstrumentedTest.kt
+    main/
+      java/
+        com/
+          example/
+            gamevault/
+              data/
+                remote/
+                  FavouriteDto.kt
+                  GameApiService.kt
+                  GameDto.kt
+                  RetrofitClient.kt
+                repository/
+                  AuthRepositoryImpl.kt
+                  FavouritesRepositoryImpl.kt
+                  GameRepositoryImpl.kt
+                GameData.kt
+                WorkshopData.kt
+              di/
+                AppModules.kt
+              domain/
+                model/
+                  Favourite.kt
+                  Game.kt
+                  WorkshopItem.kt
+                repository/
+                  AuthRepository.kt
+                  FavouritesRepository.kt
+                  GameRepository.kt
+              navigation/
+                AppNavigation.kt
+              presentation/
+                FavouritesViewModel.kt
+                LoginViewModel.kt
+              ui/
+                components/
+                  EmptyState.kt
+                  GameBottomBar.kt
+                  GameCard.kt
+                  GenreChip.kt
+                  InfoCard.kt
+                  RegionalWorkshopSection.kt
+                  SectionHeader.kt
+                  WorkshopCard.kt
+                screens/
+                  FavouritesScreen.kt
+                  GameDetailScreen.kt
+                  LibraryScreen.kt
+                  LoginScreen.kt
+                theme/
+                  Color.kt
+                  Spacing.kt
+                  Theme.kt
+                  Type.kt
+                PreviewData.kt
+              viewmodel/
+                GameUiState.kt
+                GameViewModel.kt
+                LocationUiState.kt
+                LocationViewModel.kt
+              GameVaultApp.kt
+              MainActivity.kt
+              Notifications.kt
+              PushService.kt
+      res/
+        drawable/
+          ic_launcher_background.xml
+          ic_launcher_foreground.xml
+        mipmap-anydpi-v26/
+          ic_launcher_round.xml
+          ic_launcher.xml
+        values/
+          colors.xml
+          strings.xml
+          themes.xml
+        xml/
+          backup_rules.xml
+          data_extraction_rules.xml
+      AndroidManifest.xml
+    test/
+      java/
+        com/
+          example/
+            gamevault/
+              ExampleUnitTest.kt
+              LocationViewModelTest.kt
+  build.gradle.kts
+build.gradle.kts
+settings.gradle.kts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="app/src/main/java/com/example/gamevault/data/remote/FavouriteDto.kt">
+package com.example.gamevault.data.remote
+
+import com.example.gamevault.R
+import com.example.gamevault.domain.model.Favourite
+import com.example.gamevault.domain.model.Game
+import com.google.firebase.Timestamp
+import com.google.firebase.firestore.DocumentId
+import com.google.firebase.firestore.ServerTimestamp
+
+data class FavouriteDto(
+    @DocumentId val id: String = "",
+    val gameId: Int = 0,
+    val title: String = "",
+    val genre: String = "",
+    val rating: Double = 0.0,
+    val releaseYear: Int = 0,
+    val description: String = "",
+    val imageRes: Int = 0,
+    val played: Boolean = false,
+    @ServerTimestamp val createdAt: Timestamp? = null
+)
+
+fun Game.toDto() = FavouriteDto(
+    gameId = id,
+    title = title,
+    genre = genre,
+    rating = rating,
+    releaseYear = releaseYear,
+    description = description,
+    imageRes = imageRes
+)
+
+fun FavouriteDto.toFavourite() = Favourite(
+    game = Game(
+        id = gameId,
+        title = title,
+        genre = genre,
+        rating = rating,
+        releaseYear = releaseYear,
+        description = description,
+        imageRes = if (imageRes != 0) imageRes else R.drawable.img_ark
+    ),
+    played = played
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/remote/GameApiService.kt">
+package com.example.gamevault.data.remote
+
+import retrofit2.http.GET
+
+interface GameApiService {
+    @GET("games")
+    suspend fun getGames(): List<GameDto>
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/remote/GameDto.kt">
+package com.example.gamevault.data.remote
+
+import com.google.gson.annotations.SerializedName
+
+data class GameDto(
+    @SerializedName("id") val id: Int,
+    @SerializedName("title") val title: String,
+    @SerializedName("genre") val genre: String,
+    @SerializedName("rating") val rating: Double,
+    @SerializedName("releaseYear") val releaseYear: Int,
+    @SerializedName("description") val description: String
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/remote/RetrofitClient.kt">
+package com.example.gamevault.data.remote
+
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+
+class MockDataInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        // Try network request. When Wi-Fi/internet is off, chain.proceed() throws IOException.
+        val response = try {
+            chain.proceed(request)
+        } catch (e: Exception) {
+            throw e
+        }
+
+        val mockJson = """
+            [
+                {
+                    "id": 1,
+                    "title": "ARK: Survival Evolved",
+                    "genre": "Survival",
+                    "rating": 4.3,
+                    "releaseYear": 2017,
+                    "description": "Stranded on the shores of a mysterious island, you must learn to survive, tame primeval creatures, and build a shelter."
+                },
+                {
+                    "id": 2,
+                    "title": "Detroit: Become Human",
+                    "genre": "Adventure",
+                    "rating": 4.7,
+                    "releaseYear": 2018,
+                    "description": "Travel to the near-future metropolis of Detroit, where androids and humans live in a fragile, emotion-fueled balance."
+                },
+                {
+                    "id": 3,
+                    "title": "Dark Souls III",
+                    "genre": "Action RPG",
+                    "rating": 4.8,
+                    "releaseYear": 2016,
+                    "description": "Journey into a realm filled with colossal enemies and dangerous environments as the fire fades and world falls into ruin."
+                },
+                {
+                    "id": 4,
+                    "title": "Hollow Knight",
+                    "genre": "Metroidvania",
+                    "rating": 4.8,
+                    "releaseYear": 2017,
+                    "description": "Forge your own path in Hollow Knight! An epic action adventure through a vast ruined kingdom of insects and heroes."
+                },
+                {
+                    "id": 5,
+                    "title": "Kenshi",
+                    "genre": "RPG",
+                    "rating": 4.6,
+                    "releaseYear": 2018,
+                    "description": "A free-roaming squad-based RPG focusing on open-ended sandbox gameplay features rather than a linear story."
+                },
+                {
+                    "id": 6,
+                    "title": "Monster Hunter Rise",
+                    "genre": "Action RPG",
+                    "rating": 4.6,
+                    "releaseYear": 2021,
+                    "description": "Rise to the challenge and join the hunt! Take down fearsome monsters and craft new weapons and armor."
+                },
+                {
+                    "id": 7,
+                    "title": "Subnautica",
+                    "genre": "Survival",
+                    "rating": 4.7,
+                    "releaseYear": 2018,
+                    "description": "Descend into the depths of an alien underwater world filled with wonder and peril. Craft equipment, pilot submarines, and outsmart wildlife."
+                },
+                {
+                    "id": 8,
+                    "title": "Sons of the Forest",
+                    "genre": "Survival Horror",
+                    "rating": 4.4,
+                    "releaseYear": 2024,
+                    "description": "Sent to find a missing billionaire on a remote island, you find yourself in a cannibal-infested hellscape in this survival horror simulator."
+                },
+                {
+                    "id": 9,
+                    "title": "Stardew Valley",
+                    "genre": "Simulation",
+                    "rating": 4.9,
+                    "releaseYear": 2016,
+                    "description": "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life."
+                },
+                {
+                    "id": 10,
+                    "title": "Terraria",
+                    "genre": "Sandbox",
+                    "rating": 4.8,
+                    "releaseYear": 2011,
+                    "description": "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. The world is your canvas and the ground itself is your paint."
+                }
+            ]
+        """.trimIndent()
+
+        return response.newBuilder()
+            .code(200)
+            .message("OK")
+            .body(mockJson.toResponseBody("application/json".toMediaType()))
+            .build()
+    }
+}
+
+object RetrofitClient {
+    private const val BASE_URL = "https://jsonplaceholder.typicode.com/"
+
+    private val okHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(MockDataInterceptor())
+            .build()
+    }
+
+    val apiService: GameApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(GameApiService::class.java)
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/repository/AuthRepositoryImpl.kt">
+package com.example.gamevault.data.repository
+
+import android.util.Log
+import com.example.gamevault.domain.repository.AuthRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.tasks.await
+
+class AuthRepositoryImpl(
+    private val auth: FirebaseAuth,
+    private val db: FirebaseFirestore,
+    private val messaging: FirebaseMessaging
+) : AuthRepository {
+
+    override val currentUserId: String?
+        get() = auth.currentUser?.uid
+
+    override suspend fun signIn(email: String, password: String) {
+        auth.signInWithEmailAndPassword(email, password).await()
+        saveFcmToken()
+    }
+
+    override suspend fun signUp(email: String, password: String) {
+        auth.createUserWithEmailAndPassword(email, password).await()
+        saveFcmToken()
+    }
+
+    override fun signOut() = auth.signOut()
+
+    // The token is saved next to the uid: users/{uid} -> fcmToken
+    private suspend fun saveFcmToken() {
+        val uid = auth.currentUser?.uid ?: return
+        try {
+            val token = messaging.token.await()
+            Log.d("GameVault", "FCM token: $token")   // copy it for the console test
+            // Not awaited, so a slow network can never block the login.
+            db.collection("users").document(uid)
+                .set(mapOf("fcmToken" to token), SetOptions.merge())
+        } catch (e: Exception) {
+            // ponytail: login still works if push is unavailable (for example no Google Play services)
+            Log.w("GameVault", "FCM token not saved", e)
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/repository/FavouritesRepositoryImpl.kt">
+package com.example.gamevault.data.repository
+
+import com.example.gamevault.data.remote.FavouriteDto
+import com.example.gamevault.data.remote.toDto
+import com.example.gamevault.data.remote.toFavourite
+import com.example.gamevault.domain.model.Favourite
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.domain.repository.FavouritesRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.snapshots
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+
+class FavouritesRepositoryImpl(
+    private val db: FirebaseFirestore,
+    private val auth: FirebaseAuth
+) : FavouritesRepository {
+
+    // Everything hangs off the uid: users/{uid}/favourites
+    private fun favourites() = db.collection("users")
+        .document(checkNotNull(auth.currentUser).uid)
+        .collection("favourites")
+
+    // flow { } so that errors (like "no user") are thrown inside the Flow and get caught.
+    override fun observeFavourites(): Flow<List<Favourite>> = flow {
+        emitAll(
+            favourites()
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .snapshots()
+                .map { snapshot ->
+                    snapshot.toObjects(FavouriteDto::class.java).map { it.toFavourite() }
+                }
+        )
+    }
+
+    override suspend fun add(game: Game) {
+        favourites().document(game.id.toString()).set(game.toDto()).await()
+    }
+
+    override suspend fun remove(gameId: Int) {
+        favourites().document(gameId.toString()).delete().await()
+    }
+
+    override suspend fun setPlayed(gameId: Int, played: Boolean) {
+        favourites().document(gameId.toString()).update("played", played).await()
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/repository/GameRepositoryImpl.kt">
+package com.example.gamevault.data.repository
+
+import com.example.gamevault.R
+import com.example.gamevault.data.remote.GameApiService
+import com.example.gamevault.data.remote.GameDto
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.domain.repository.GameRepository
+
+class GameRepositoryImpl(
+    private val apiService: GameApiService
+) : GameRepository {
+
+    override suspend fun getGames(): List<Game> {
+        val dtos = apiService.getGames()
+        return dtos.map { it.toDomainModel() }
+    }
+
+    private fun GameDto.toDomainModel(): Game {
+        val imageRes = when (id) {
+            1 -> R.drawable.img_ark
+            2 -> R.drawable.img_dbh
+            3 -> R.drawable.img_ds
+            4 -> R.drawable.img_hk
+            5 -> R.drawable.img_ksh
+            6 -> R.drawable.img_mhr
+            7 -> R.drawable.img_sn
+            8 -> R.drawable.img_sof
+            9 -> R.drawable.img_strw
+            10 -> R.drawable.img_ter
+            else -> R.drawable.img_ark
+        }
+        return Game(
+            id = id,
+            title = title,
+            genre = genre,
+            rating = rating,
+            releaseYear = releaseYear,
+            description = description,
+            imageRes = imageRes
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/WorkshopData.kt">
+package com.example.gamevault.data
+
+import com.example.gamevault.domain.model.WorkshopItem
+import kotlin.math.abs
+
+val sampleWorkshopItems = listOf(
+    WorkshopItem(
+        id = 101,
+        title = "Pacific Northwest HD Textures",
+        gameTitle = "ARK: Survival Evolved",
+        author = "EmeraldModder",
+        rating = 4.9,
+        downloads = 15400,
+        description = "Enhances wilderness textures with high-resolution flora and realistic weather.",
+        region = "Seattle"
+    ),
+    WorkshopItem(
+        id = 102,
+        title = "Rainy Harbor Soundscapes",
+        gameTitle = "Subnautica",
+        author = "SoundCrafter",
+        rating = 4.8,
+        downloads = 9800,
+        description = "Immersive coastal and deep-sea audio ambient effects.",
+        region = "Seattle"
+    ),
+    WorkshopItem(
+        id = 103,
+        title = "Bay Area Cybernetics",
+        gameTitle = "Detroit: Become Human",
+        author = "SiliconDev",
+        rating = 4.7,
+        downloads = 12300,
+        description = "Futuristic urban skins and enhanced AI dialogue subroutines.",
+        region = "San Francisco"
+    ),
+    WorkshopItem(
+        id = 104,
+        title = "Gothic Dungeon Visual Overhaul",
+        gameTitle = "Dark Souls III",
+        author = "AshenOne",
+        rating = 4.9,
+        downloads = 24100,
+        description = "Darker lighting, revamped particle effects, and high-def boss armors.",
+        region = "New York"
+    ),
+    WorkshopItem(
+        id = 105,
+        title = "Automated Farming & Irrigation",
+        gameTitle = "Stardew Valley",
+        author = "GreenThumb",
+        rating = 4.9,
+        downloads = 31200,
+        description = "Smart sprinklers, auto-harvesting drones, and regional crop variants.",
+        region = "Global"
+    ),
+    WorkshopItem(
+        id = 106,
+        title = "Monster Hunter Expansion: Frostland",
+        gameTitle = "Monster Hunter Rise",
+        author = "WyvernHunter",
+        rating = 4.8,
+        downloads = 18900,
+        description = "Custom armor sets, new icy hunting grounds, and localized quests.",
+        region = "Global"
+    )
+)
+
+fun getWorkshopItemsForCity(city: String): List<WorkshopItem> {
+    val cityMatched = sampleWorkshopItems.filter {
+        it.region.equals(city, ignoreCase = true) ||
+                city.contains(it.region, ignoreCase = true) ||
+                it.region.contains(city, ignoreCase = true)
+    }
+    if (cityMatched.isNotEmpty()) {
+        return cityMatched + sampleWorkshopItems.filter { it.region == "Global" }
+    }
+
+    val baseId = abs(city.hashCode())
+    return listOf(
+        WorkshopItem(
+            id = baseId + 1,
+            title = "$city Regional Overhaul Pack",
+            gameTitle = "ARK: Survival Evolved",
+            author = "LocalCreator",
+            rating = 4.9,
+            downloads = 14200,
+            description = "Trending mod bundle curated specifically for players in $city.",
+            region = city
+        ),
+        WorkshopItem(
+            id = 202,
+            title = "$city Community Map & Quests",
+            gameTitle = "Stardew Valley",
+            author = "ValleyModTeam",
+            rating = 4.8,
+            downloads = 11500,
+            description = "Custom landmarks, local quests, and regional weather patterns for $city.",
+            region = city
+        )
+    ) + sampleWorkshopItems.filter { it.region == "Global" }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/di/AppModules.kt">
+package com.example.gamevault.di
+
+import com.example.gamevault.data.remote.RetrofitClient
+import com.example.gamevault.data.repository.AuthRepositoryImpl
+import com.example.gamevault.data.repository.FavouritesRepositoryImpl
+import com.example.gamevault.data.repository.GameRepositoryImpl
+import com.example.gamevault.domain.repository.AuthRepository
+import com.example.gamevault.domain.repository.FavouritesRepository
+import com.example.gamevault.domain.repository.GameRepository
+import com.example.gamevault.presentation.FavouritesViewModel
+import com.example.gamevault.viewmodel.GameViewModel
+import com.example.gamevault.presentation.LoginViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.analytics.analytics
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
+import com.google.firebase.messaging.messaging
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+val firebaseModule = module {
+    single { Firebase.auth }
+    single { Firebase.firestore }
+    single { Firebase.analytics }
+    single { Firebase.messaging }
+}
+
+val appModule = module {
+    single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }   // auth, firestore, messaging
+    single<GameRepository> { GameRepositoryImpl(RetrofitClient.apiService) }
+    single<FavouritesRepository> { FavouritesRepositoryImpl(get(), get()) }   // firestore, auth
+    viewModel { LoginViewModel(get()) }
+    viewModel { GameViewModel(get(), get()) }
+    viewModel { FavouritesViewModel(get(), get()) }   // repository, analytics
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/model/Favourite.kt">
+package com.example.gamevault.domain.model
+
+data class Favourite(
+    val game: Game,
+    val played: Boolean
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/model/Game.kt">
+package com.example.gamevault.domain.model
+
+data class Game(
+    val id: Int,
+    val title: String,
+    val genre: String,
+    val rating: Double,
+    val releaseYear: Int,
+    val description: String,
+    val imageRes: Int
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/model/WorkshopItem.kt">
+package com.example.gamevault.domain.model
+
+data class WorkshopItem(
+    val id: Int,
+    val title: String,
+    val gameTitle: String,
+    val author: String,
+    val rating: Double,
+    val downloads: Int,
+    val description: String,
+    val region: String,
+    val tag: String = "Popular Near You"
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/repository/AuthRepository.kt">
+package com.example.gamevault.domain.repository
+
+interface AuthRepository {
+    val currentUserId: String?
+    suspend fun signIn(email: String, password: String)
+    suspend fun signUp(email: String, password: String)
+    fun signOut()
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/repository/FavouritesRepository.kt">
+package com.example.gamevault.domain.repository
+
+import com.example.gamevault.domain.model.Favourite
+import com.example.gamevault.domain.model.Game
+import kotlinx.coroutines.flow.Flow
+
+interface FavouritesRepository {
+    fun observeFavourites(): Flow<List<Favourite>>
+    suspend fun add(game: Game)
+    suspend fun remove(gameId: Int)
+    suspend fun setPlayed(gameId: Int, played: Boolean)
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/domain/repository/GameRepository.kt">
+package com.example.gamevault.domain.repository
+
+import com.example.gamevault.domain.model.Game
+
+interface GameRepository {
+    suspend fun getGames(): List<Game>
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/presentation/FavouritesViewModel.kt">
+package com.example.gamevault.presentation
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gamevault.domain.model.Favourite
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.domain.repository.FavouritesRepository
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.logEvent
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+sealed interface FavouritesUiState {
+    data object Loading : FavouritesUiState
+    data class Error(val message: String) : FavouritesUiState
+    data class Success(val favourites: List<Favourite>) : FavouritesUiState {
+        val ids: Set<Int> get() = favourites.map { it.game.id }.toSet()
+    }
+}
+
+class FavouritesViewModel(
+    private val repository: FavouritesRepository,
+    private val analytics: FirebaseAnalytics
+) : ViewModel() {
+
+    // Live list: Firestore snapshots -> UiState. Errors are caught and shown.
+    // ponytail: no Retry button. The listener restarts after the screen was left for 5+ seconds.
+    val state: StateFlow<FavouritesUiState> = repository.observeFavourites()
+        .map<List<Favourite>, FavouritesUiState> { FavouritesUiState.Success(it) }
+        .catch { emit(FavouritesUiState.Error("Could not load your favourites. Check your connection.")) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavouritesUiState.Loading)
+
+    fun onFavouriteClick(game: Game) {
+        val current = (state.value as? FavouritesUiState.Success)?.favourites.orEmpty()
+        val isFavourite = current.any { it.game.id == game.id }
+
+        viewModelScope.launch {
+            try {
+                if (isFavourite) {
+                    repository.remove(game.id)
+                } else {
+                    analytics.logEvent("favourite_added") { param("genre", game.genre) }
+                    repository.add(game)
+                }
+            } catch (e: Exception) {
+                // ponytail: write errors are only logged, no snackbar
+                Log.e("GameVault", "Favourite write failed", e)
+            }
+        }
+    }
+
+    fun onPlayedChange(gameId: Int, played: Boolean) {
+        analytics.logEvent("game_played_toggled") { param("played", if (played) "yes" else "no") }
+        viewModelScope.launch {
+            try {
+                repository.setPlayed(gameId, played)
+            } catch (e: Exception) {
+                Log.e("GameVault", "Played update failed", e)
+            }
+        }
+    }
+
+    // ponytail: screen views for all screens are logged here, since this VM exists on all three.
+    fun logScreen(name: String) {
+        analytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
+            param(FirebaseAnalytics.Param.SCREEN_NAME, name)
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/presentation/LoginViewModel.kt">
+package com.example.gamevault.presentation
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gamevault.domain.repository.AuthRepository
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class LoginUiState(
+    val email: String = "",
+    val password: String = "",
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val isSignedIn: Boolean = false
+)
+
+class LoginViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    fun onEmailChange(email: String) {
+        _uiState.update { it.copy(email = email, errorMessage = null) }
+    }
+
+    fun onPasswordChange(password: String) {
+        _uiState.update { it.copy(password = password, errorMessage = null) }
+    }
+
+    fun onSignInClick() = authenticate(isSignUp = false)
+
+    fun onCreateAccountClick() = authenticate(isSignUp = true)
+
+    private fun authenticate(isSignUp: Boolean) {
+        val email = _uiState.value.email.trim()
+        val password = _uiState.value.password
+
+        if (email.isBlank() || password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Enter your email and password.") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            try {
+                if (isSignUp) authRepository.signUp(email, password)
+                else authRepository.signIn(email, password)
+                _uiState.update { it.copy(isLoading = false, isSignedIn = true) }
+            } catch (e: Exception) {
+                Log.e("GameVault", "Authentication failed: ${e.message}", e)
+                _uiState.update { it.copy(isLoading = false, errorMessage = e.toUserMessage()) }
+            }
+        }
+    }
+}
+
+fun Throwable.toUserMessage(): String = when (this) {
+    is FirebaseAuthWeakPasswordException -> "Use at least 6 characters."   // must come first
+    is FirebaseAuthInvalidCredentialsException -> "Wrong email or password."
+    is FirebaseAuthUserCollisionException -> "This email already has an account."
+    is FirebaseNetworkException -> "No connection. Try again."
+    else -> localizedMessage ?: message ?: "Something went wrong. Try again."
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/RegionalWorkshopSection.kt">
+package com.example.gamevault.ui.components
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.example.gamevault.domain.model.WorkshopItem
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+import com.example.gamevault.viewmodel.LocationUiState
+
+@Composable
+fun RegionalWorkshopSection(
+    locationUiState: LocationUiState,
+    onFetchLocation: (Context) -> Unit,
+    onPermissionDenied: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            onFetchLocation(context)
+        } else {
+            onPermissionDenied()
+        }
+    }
+
+    val handleLocationButtonClick = {
+        val permissionCheck = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+            onFetchLocation(context)
+        } else {
+            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(modifier = Modifier.padding(Spacing.md)) {
+            when (locationUiState) {
+                is LocationUiState.Idle -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Text(
+                            text = "Regional Trending Mods",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Text(
+                        text = "Discover popular Steam Workshop items created and played near your area.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.md))
+                    Button(
+                        onClick = handleLocationButtonClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Text("See Popular Mods Near Me")
+                    }
+                }
+                is LocationUiState.Loading -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = Spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                        Spacer(modifier = Modifier.width(Spacing.md))
+                        Text(
+                            text = "Detecting approximate location and fetching regional mods...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                is LocationUiState.Success -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Popular Mods near ${locationUiState.city}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Showing regional Steam Workshop items for ${locationUiState.city}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(onClick = handleLocationButtonClick) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refresh Location",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(Spacing.md))
+
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        contentPadding = PaddingValues(bottom = Spacing.xs)
+                    ) {
+                        items(locationUiState.workshopItems, key = { item -> "${locationUiState.city}_${item.id}_${item.region}" }) { item ->
+                            WorkshopCard(item = item)
+                        }
+                    }
+                }
+                is LocationUiState.Error -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Text(
+                            text = "Location Access Needed",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = handleLocationButtonClick) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refresh / Retry Location",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(Spacing.xs))
+                    Text(
+                        text = locationUiState.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.md))
+                    OutlinedButton(
+                        onClick = handleLocationButtonClick,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(Spacing.xs))
+                        Text("See Popular Mods Near Me")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RegionalWorkshopSectionIdlePreview() {
+    GameVaultTheme {
+        RegionalWorkshopSection(
+            locationUiState = LocationUiState.Idle,
+            onFetchLocation = {},
+            onPermissionDenied = {},
+            modifier = Modifier.padding(Spacing.md)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RegionalWorkshopSectionSuccessPreview() {
+    GameVaultTheme {
+        RegionalWorkshopSection(
+            locationUiState = LocationUiState.Success(
+                city = "Seattle",
+                workshopItems = listOf(
+                    WorkshopItem(
+                        id = 1,
+                        title = "Pacific Northwest HD Textures",
+                        gameTitle = "ARK: Survival Evolved",
+                        author = "EmeraldModder",
+                        rating = 4.9,
+                        downloads = 15400,
+                        description = "Enhances wilderness textures with high-resolution flora and realistic weather.",
+                        region = "Seattle"
+                    )
+                )
+            ),
+            onFetchLocation = {},
+            onPermissionDenied = {},
+            modifier = Modifier.padding(Spacing.md)
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/WorkshopCard.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.gamevault.domain.model.WorkshopItem
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun WorkshopCard(
+    item: WorkshopItem,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.width(280.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(Spacing.md)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Build,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(Spacing.xs))
+                Text(
+                    text = item.gameTitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(Spacing.xs))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Rating",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                    Text(
+                        text = "${item.rating}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.xs))
+
+            Text(
+                text = item.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.xs))
+
+            Text(
+                text = item.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.sm))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                SuggestionChip(
+                    onClick = {},
+                    label = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.Place,
+                                contentDescription = null,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Text(text = item.region, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "${item.downloads} downloads",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun WorkshopCardPreview() {
+    GameVaultTheme {
+        WorkshopCard(
+            item = WorkshopItem(
+                id = 1,
+                title = "Pacific Northwest HD Textures",
+                gameTitle = "ARK: Survival Evolved",
+                author = "EmeraldModder",
+                rating = 4.9,
+                downloads = 15400,
+                description = "Enhances wilderness textures with high-resolution flora and realistic weather.",
+                region = "Seattle"
+            ),
+            modifier = Modifier.padding(Spacing.md)
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/screens/LoginScreen.kt">
+package com.example.gamevault.ui.screens
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gamevault.presentation.LoginUiState
+import com.example.gamevault.presentation.LoginViewModel
+import com.example.gamevault.ui.components.SectionHeader
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+import org.koin.androidx.compose.koinViewModel
+
+@Composable
+fun LoginRoute(
+    onSignedIn: () -> Unit,
+    viewModel: LoginViewModel = koinViewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Whatever the user answers (yes or no), we continue to the app.
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { onSignedIn() }
+
+    LaunchedEffect(state.isSignedIn) {
+        if (!state.isSignedIn) return@LaunchedEffect
+        val mustAsk = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (mustAsk) permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) else onSignedIn()
+    }
+
+    LoginScreen(
+        state = state,
+        onEmailChange = viewModel::onEmailChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        onSignInClick = viewModel::onSignInClick,
+        onCreateAccountClick = viewModel::onCreateAccountClick
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LoginScreen(
+    state: LoginUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSignInClick: () -> Unit,
+    onCreateAccountClick: () -> Unit
+) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("GameVault") }) }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(Spacing.lg)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center
+        ) {
+            SectionHeader(text = "Sign in or create an account")
+            Spacer(modifier = Modifier.height(Spacing.md))
+
+            OutlinedTextField(
+                value = state.email,
+                onValueChange = onEmailChange,
+                label = { Text("Email") },
+                singleLine = true,
+                enabled = !state.isLoading,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            OutlinedTextField(
+                value = state.password,
+                onValueChange = onPasswordChange,
+                label = { Text("Password") },
+                singleLine = true,
+                enabled = !state.isLoading,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            state.errorMessage?.let { message ->
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(modifier = Modifier.height(Spacing.md))
+            Button(
+                onClick = onSignInClick,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Sign in") }
+
+            Spacer(modifier = Modifier.height(Spacing.sm))
+            OutlinedButton(
+                onClick = onCreateAccountClick,
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Create account") }
+
+            if (state.isLoading) {
+                Spacer(modifier = Modifier.height(Spacing.md))
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LoginScreenPreview() {
+    GameVaultTheme {
+        LoginScreen(LoginUiState(email = "ali@mail.com"), {}, {}, {}, {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LoginScreenLoadingPreview() {
+    GameVaultTheme {
+        LoginScreen(LoginUiState(email = "ali@mail.com", password = "123456", isLoading = true), {}, {}, {}, {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LoginScreenErrorDarkPreview() {
+    GameVaultTheme(darkTheme = true) {
+        LoginScreen(LoginUiState(errorMessage = "Wrong email or password."), {}, {}, {}, {})
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/viewmodel/LocationUiState.kt">
+package com.example.gamevault.viewmodel
+
+import com.example.gamevault.domain.model.WorkshopItem
+
+sealed interface LocationUiState {
+    data object Idle : LocationUiState
+    data object Loading : LocationUiState
+    data class Success(
+        val city: String,
+        val workshopItems: List<WorkshopItem> = emptyList()
+    ) : LocationUiState
+    data class Error(val message: String) : LocationUiState
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/viewmodel/LocationViewModel.kt">
+package com.example.gamevault.viewmodel
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gamevault.data.getWorkshopItemsForCity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import kotlin.coroutines.resume
+
+class LocationViewModel : ViewModel() {
+
+    private val _locationUiState = MutableStateFlow<LocationUiState>(LocationUiState.Idle)
+    val locationUiState: StateFlow<LocationUiState> = _locationUiState.asStateFlow()
+
+    fun fetchLocationAndCity(context: Context) {
+        val permissionCheck = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+            _locationUiState.value = LocationUiState.Error("Location permission not granted")
+            return
+        }
+
+        viewModelScope.launch {
+            _locationUiState.value = LocationUiState.Loading
+            try {
+                val detectedCity = withContext(Dispatchers.IO) {
+                    getLocationAndGeocode(context.applicationContext)
+                }
+                val finalCity = detectedCity ?: "Seattle"
+                val items = getWorkshopItemsForCity(finalCity)
+                _locationUiState.value = LocationUiState.Success(
+                    city = finalCity,
+                    workshopItems = items
+                )
+            } catch (e: Exception) {
+                _locationUiState.value = LocationUiState.Error(
+                    e.message ?: "Failed to fetch location"
+                )
+            }
+        }
+    }
+
+    fun onPermissionDenied() {
+        _locationUiState.value = LocationUiState.Error(
+            "Location permission denied. Please grant approximate location permission to see popular mods near you."
+        )
+    }
+
+    @Suppress("DEPRECATION", "MissingPermission")
+    private suspend fun getLocationAndGeocode(context: Context): String? {
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            ?: return null
+
+        var bestLocation: Location? = null
+
+        // 1. Try getCurrentLocation on API 30+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                bestLocation = suspendCancellableCoroutine { cont ->
+                    val cancellationSignal = android.os.CancellationSignal()
+                    cont.invokeOnCancellation { cancellationSignal.cancel() }
+                    try {
+                        locationManager.getCurrentLocation(
+                            LocationManager.GPS_PROVIDER,
+                            cancellationSignal,
+                            context.mainExecutor
+                        ) { loc ->
+                            if (cont.isActive) cont.resume(loc)
+                        }
+                    } catch (_: Exception) {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "getCurrentLocation error", e)
+            }
+        }
+
+        // 2. Try requestSingleUpdate for fresh GPS/Network fix
+        if (bestLocation == null) {
+            try {
+                bestLocation = suspendCancellableCoroutine { cont ->
+                    val listener = object : LocationListener {
+                        override fun onLocationChanged(location: Location) {
+                            try { locationManager.removeUpdates(this) } catch (_: Exception) {}
+                            if (cont.isActive) cont.resume(location)
+                        }
+                        @Deprecated("Deprecated in Java")
+                        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                        override fun onProviderEnabled(provider: String) {}
+                        override fun onProviderDisabled(provider: String) {}
+                    }
+                    cont.invokeOnCancellation {
+                        try { locationManager.removeUpdates(listener) } catch (_: Exception) {}
+                    }
+
+                    val provider = when {
+                        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                        else -> locationManager.getProviders(true).firstOrNull()
+                    }
+
+                    if (provider != null) {
+                        try {
+                            locationManager.requestSingleUpdate(provider, listener, android.os.Looper.getMainLooper())
+                        } catch (_: Exception) {
+                            if (cont.isActive) cont.resume(null)
+                        }
+                    } else {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "requestSingleUpdate error", e)
+            }
+        }
+
+        // 3. Fallback to freshest cached location across providers
+        if (bestLocation == null) {
+            for (provider in locationManager.getProviders(true)) {
+                try {
+                    val loc = locationManager.getLastKnownLocation(provider) ?: continue
+                    if (bestLocation == null || loc.time > bestLocation.time) {
+                        bestLocation = loc
+                    }
+                } catch (e: Exception) {
+                    Log.e("GameVault", "getLastKnownLocation error", e)
+                }
+            }
+        }
+
+        if (bestLocation != null) {
+            try {
+                val geocoder = Geocoder(context, Locale.getDefault())
+                val addresses = geocoder.getFromLocation(bestLocation.latitude, bestLocation.longitude, 1)
+                if (!addresses.isNullOrEmpty()) {
+                    val addr = addresses[0]
+                    val city = addr.locality ?: addr.subAdminArea ?: addr.adminArea ?: addr.countryName
+                    if (!city.isNullOrBlank()) return city
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "Reverse geocoding error", e)
+            }
+            return getCityFromCoordinates(bestLocation.latitude, bestLocation.longitude)
+        }
+        return null
+    }
+
+    private fun getCityFromCoordinates(lat: Double, lng: Double): String {
+        if (lat in 42.0..44.5 && lng in 76.0..78.5) return "Almaty"
+        if (lat in 47.0..48.5 && lng in -123.5..-121.0) return "Seattle"
+        if (lat in 37.0..38.5 && lng in -123.0..-121.0) return "San Francisco"
+        if (lat in 40.0..41.5 && lng in -74.5..-73.0) return "New York"
+        if (lat in 51.0..52.5 && lng in -1.5..1.0) return "London"
+        if (lat in 35.0..36.5 && lng in 139.0..140.5) return "Tokyo"
+        if (lat in 48.0..49.2 && lng in 2.0..2.6) return "Paris"
+
+        return "Region (${String.format(Locale.US, "%.2f", lat)}, ${String.format(Locale.US, "%.2f", lng)})"
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/GameVaultApp.kt">
+package com.example.gamevault
+
+import android.app.Application
+import com.example.gamevault.di.appModule
+import com.example.gamevault.di.firebaseModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
+
+class GameVaultApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Notifications.createChannel(this)
+        startKoin {
+            androidContext(this@GameVaultApp)
+            modules(firebaseModule, appModule)
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/Notifications.kt">
+package com.example.gamevault
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+
+object Notifications {
+    const val CHANNEL_ID = "gamevault_default"
+
+    fun createChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = NotificationChannel(CHANNEL_ID, "GameVault", NotificationManager.IMPORTANCE_DEFAULT)
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    fun show(context: Context, title: String, body: String) {
+        val permissionMissing = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (permissionMissing) return
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(System.currentTimeMillis().toInt(), notification)
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/PushService.kt">
+package com.example.gamevault
+
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.firestore
+import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.RemoteMessage
+
+class PushService : FirebaseMessagingService() {
+
+    override fun onNewToken(token: String) {
+        val uid = Firebase.auth.currentUser?.uid ?: return
+        Firebase.firestore.collection("users").document(uid)
+            .set(mapOf("fcmToken" to token), SetOptions.merge())
+    }
+
+    // Called when the app is open. In the background, Android shows the message itself.
+    override fun onMessageReceived(message: RemoteMessage) {
+        val title = message.notification?.title ?: message.data["title"] ?: return
+        val body = message.notification?.body ?: message.data["body"].orEmpty()
+        Notifications.show(this, title, body)
+    }
+}
+</file>
+
+<file path="app/src/test/java/com/example/gamevault/LocationViewModelTest.kt">
+package com.example.gamevault
+
+import com.example.gamevault.data.getWorkshopItemsForCity
+import com.example.gamevault.viewmodel.LocationUiState
+import com.example.gamevault.viewmodel.LocationViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class LocationViewModelTest {
+
+    private lateinit var viewModel: LocationViewModel
+
+    @Before
+    fun setUp() {
+        viewModel = LocationViewModel()
+    }
+
+    @Test
+    fun `initial location state is Idle`() {
+        assertEquals(LocationUiState.Idle, viewModel.locationUiState.value)
+    }
+
+    @Test
+    fun `onPermissionDenied updates state to Error`() {
+        viewModel.onPermissionDenied()
+        val state = viewModel.locationUiState.value
+        assertTrue(state is LocationUiState.Error)
+        val errorMessage = (state as LocationUiState.Error).message
+        assertTrue(errorMessage.contains("permission", ignoreCase = true))
+    }
+
+    @Test
+    fun `getWorkshopItemsForCity returns items for Seattle`() {
+        val items = getWorkshopItemsForCity("Seattle")
+        assertTrue(items.isNotEmpty())
+        assertTrue(items.any { it.region == "Seattle" })
+    }
+
+    @Test
+    fun `getWorkshopItemsForCity returns items for Almaty`() {
+        val items = getWorkshopItemsForCity("Almaty")
+        assertTrue(items.isNotEmpty())
+        assertTrue(items.any { it.region == "Almaty" })
+    }
+
+    @Test
+    fun `getWorkshopItemsForCity returns items for unknown city`() {
+        val items = getWorkshopItemsForCity("Tokyo")
+        assertTrue(items.isNotEmpty())
+        assertTrue(items.any { it.region == "Tokyo" })
+    }
+}
+</file>
+
+<file path="app/src/androidTest/java/com/example/gamevault/ExampleInstrumentedTest.kt">
+package com.example.gamevault
+
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.ext.junit.runners.AndroidJUnit4
+
+import org.junit.Test
+import org.junit.runner.RunWith
+
+import org.junit.Assert.*
+
+/**
+ * Instrumented test, which will execute on an Android device.
+ *
+ * See [testing documentation](http://d.android.com/tools/testing).
+ */
+@RunWith(AndroidJUnit4::class)
+class ExampleInstrumentedTest {
+    @Test
+    fun useAppContext() {
+        // Context of the app under test.
+        val appContext = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("com.example.gamevault", appContext.packageName)
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/data/GameData.kt">
+package com.example.gamevault.data
+
+import com.example.gamevault.R
+import com.example.gamevault.domain.model.Game
+
+val allGames = listOf(
+    Game(
+        id = 1,
+        title = "ARK: Survival Evolved",
+        genre = "Survival",
+        rating = 4.3,
+        releaseYear = 2017,
+        description = "Stranded on the shores of a mysterious island, you must learn to survive, tame primeval creatures, and build a shelter.",
+        imageRes = R.drawable.img_ark
+    ),
+    Game(
+        id = 2,
+        title = "Detroit: Become Human",
+        genre = "Adventure",
+        rating = 4.7,
+        releaseYear = 2018,
+        description = "Travel to the near-future metropolis of Detroit, where androids and humans live in a fragile, emotion-fueled balance.",
+        imageRes = R.drawable.img_dbh
+    ),
+    Game(
+        id = 3,
+        title = "Dark Souls III",
+        genre = "Action RPG",
+        rating = 4.8,
+        releaseYear = 2016,
+        description = "Journey into a realm filled with colossal enemies and dangerous environments as the fire fades and world falls into ruin.",
+        imageRes = R.drawable.img_ds
+    ),
+    Game(
+        id = 4,
+        title = "Hollow Knight",
+        genre = "Metroidvania",
+        rating = 4.8,
+        releaseYear = 2017,
+        description = "Forge your own path in Hollow Knight! An epic action adventure through a vast ruined kingdom of insects and heroes.",
+        imageRes = R.drawable.img_hk
+    ),
+    Game(
+        id = 5,
+        title = "Kenshi",
+        genre = "RPG",
+        rating = 4.6,
+        releaseYear = 2018,
+        description = "A free-roaming squad-based RPG focusing on open-ended sandbox gameplay features rather than a linear story.",
+        imageRes = R.drawable.img_ksh
+    ),
+    Game(
+        id = 6,
+        title = "Monster Hunter Rise",
+        genre = "Action RPG",
+        rating = 4.6,
+        releaseYear = 2021,
+        description = "Rise to the challenge and join the hunt! Take down fearsome monsters and craft new weapons and armor.",
+        imageRes = R.drawable.img_mhr
+    ),
+    Game(
+        id = 7,
+        title = "Subnautica",
+        genre = "Survival",
+        rating = 4.7,
+        releaseYear = 2018,
+        description = "Descend into the depths of an alien underwater world filled with wonder and peril. Craft equipment, pilot submarines, and outsmart wildlife.",
+        imageRes = R.drawable.img_sn
+    ),
+    Game(
+        id = 8,
+        title = "Sons of the Forest",
+        genre = "Survival Horror",
+        rating = 4.4,
+        releaseYear = 2024,
+        description = "Sent to find a missing billionaire on a remote island, you find yourself in a cannibal-infested hellscape in this survival horror simulator.",
+        imageRes = R.drawable.img_sof
+    ),
+    Game(
+        id = 9,
+        title = "Stardew Valley",
+        genre = "Simulation",
+        rating = 4.9,
+        releaseYear = 2016,
+        description = "You've inherited your grandfather's old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life.",
+        imageRes = R.drawable.img_strw
+    ),
+    Game(
+        id = 10,
+        title = "Terraria",
+        genre = "Sandbox",
+        rating = 4.8,
+        releaseYear = 2011,
+        description = "Dig, fight, explore, build! Nothing is impossible in this action-packed adventure game. The world is your canvas and the ground itself is your paint.",
+        imageRes = R.drawable.img_ter
+    )
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/GenreChip.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun GenreChip(
+    text: String,
+    modifier: Modifier = Modifier,
+    selected: Boolean = false,
+    onClick: (() -> Unit)? = null
+) {
+    val backgroundColor = if (selected) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.primaryContainer
+    val textColor = if (selected) MaterialTheme.colorScheme.onPrimary
+    else MaterialTheme.colorScheme.onPrimaryContainer
+
+    val chipModifier = modifier
+        .clip(CircleShape)
+        .background(backgroundColor)
+        .then(
+            if (onClick != null) {
+                Modifier.clickable { onClick() }
+            } else {
+                Modifier
+            }
+        )
+
+    Box(
+        modifier = chipModifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = textColor,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GenreChipPreview() {
+    GameVaultTheme {
+        Row(modifier = Modifier.padding(Spacing.md)) {
+            GenreChip(text = "Action RPG", selected = true, onClick = {})
+            GenreChip(text = "Puzzle", onClick = {})
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/InfoCard.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun InfoCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Spacing.md)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(Spacing.xs))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun InfoCardPreview() {
+    GameVaultTheme {
+        Row(modifier = Modifier.padding(Spacing.md)) {
+            InfoCard(label = "Rating", value = "4.9", modifier = Modifier.weight(1f))
+            InfoCard(label = "Year", value = "2015", modifier = Modifier.weight(1f))
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/SectionHeader.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = modifier
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SectionHeaderPreview() {
+    GameVaultTheme {
+        SectionHeader(text = "All games", modifier = Modifier.padding(Spacing.md))
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/theme/Color.kt">
+package com.example.gamevault.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// ---------- Light theme colors ----------
+val LightPrimary = Color(0xFF6750A4)
+val LightOnPrimary = Color(0xFFFFFFFF)
+val LightPrimaryContainer = Color(0xFFEADDFF)
+val LightOnPrimaryContainer = Color(0xFF21005D)
+val LightBackground = Color(0xFFFEF7FF)
+val LightOnBackground = Color(0xFF1D1B20)
+val LightSurfaceVariant = Color(0xFFE7E0EC)
+val LightOnSurfaceVariant = Color(0xFF49454F)
+val LightOutline = Color(0xFF79747E)
+
+// ---------- Dark theme colors ----------
+val DarkPrimary = Color(0xFFD0BCFF)
+val DarkOnPrimary = Color(0xFF381E72)
+val DarkPrimaryContainer = Color(0xFF4F378B)
+val DarkOnPrimaryContainer = Color(0xFFEADDFF)
+val DarkBackground = Color(0xFF14121B)
+val DarkOnBackground = Color(0xFFE6E1E9)
+val DarkSurfaceVariant = Color(0xFF2B2933)
+val DarkOnSurfaceVariant = Color(0xFFCAC4D0)
+val DarkOutline = Color(0xFF948F99)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/theme/Spacing.kt">
+package com.example.gamevault.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+object Spacing {
+    val xs = 4.dp
+    val sm = 8.dp
+    val md = 16.dp
+    val lg = 24.dp
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/theme/Theme.kt">
+package com.example.gamevault.ui.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+
+private val LightColors = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = LightOnPrimary,
+    primaryContainer = LightPrimaryContainer,
+    onPrimaryContainer = LightOnPrimaryContainer,
+    background = LightBackground,
+    onBackground = LightOnBackground,
+    surface = LightBackground,
+    onSurface = LightOnBackground,
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = LightOnSurfaceVariant,
+    outline = LightOutline
+)
+
+private val DarkColors = darkColorScheme(
+    primary = DarkPrimary,
+    onPrimary = DarkOnPrimary,
+    primaryContainer = DarkPrimaryContainer,
+    onPrimaryContainer = DarkOnPrimaryContainer,
+    background = DarkBackground,
+    onBackground = DarkOnBackground,
+    surface = DarkBackground,
+    onSurface = DarkOnBackground,
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = DarkOnSurfaceVariant,
+    outline = DarkOutline
+)
+
+@Composable
+fun GameVaultTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val colors = if (darkTheme) DarkColors else LightColors
+
+    MaterialTheme(
+        colorScheme = colors,
+        typography = Typography,
+        content = content
+    )
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/theme/Type.kt">
+package com.example.gamevault.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+// Set of Material typography styles to start with
+val Typography = Typography(
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
+    )
+    /* Other default text styles to override
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
+    )
+    */
+)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/PreviewData.kt">
+package com.example.gamevault.ui
+
+import com.example.gamevault.data.allGames
+
+val previewGames = allGames.take(3)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/viewmodel/GameUiState.kt">
+package com.example.gamevault.viewmodel
+
+import com.example.gamevault.domain.model.Game
+
+sealed interface GameUiState {
+    data object Loading : GameUiState
+    data class Error(val message: String) : GameUiState
+    data class Success(
+        val games: List<Game>,
+        val allGames: List<Game> = emptyList(),
+        val favouriteGames: List<Game> = emptyList(),
+        val genres: List<String> = listOf("All"),
+        val searchQuery: String = "",
+        val selectedGenre: String = "All",
+        val favouriteIds: Set<Int> = emptySet()
+    ) : GameUiState
+}
+
+typealias GamesUiState = GameUiState
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/viewmodel/GameViewModel.kt">
+package com.example.gamevault.viewmodel
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.gamevault.data.getWorkshopItemsForCity
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.domain.repository.AuthRepository
+import com.example.gamevault.domain.repository.GameRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import kotlin.coroutines.resume
+
+class GameViewModel(
+    private val repository: GameRepository,
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Loading)
+    val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+    val state: StateFlow<GameUiState> = uiState
+
+    private val _locationUiState = MutableStateFlow<LocationUiState>(LocationUiState.Idle)
+    val locationUiState: StateFlow<LocationUiState> = _locationUiState.asStateFlow()
+
+    private var allGames: List<Game> = emptyList()
+    private var favouriteIds: Set<Int> = emptySet()
+    private var searchQuery: String = ""
+    private var selectedGenre: String = "All"
+
+    init {
+        Log.d("GameVault", "GameViewModel init")
+        loadGames()
+    }
+
+    fun loadGames() {
+        viewModelScope.launch {
+            _uiState.value = GameUiState.Loading
+            try {
+                allGames = repository.getGames()
+                updateSuccessState()
+            } catch (e: Exception) {
+                _uiState.value = GameUiState.Error(
+                    e.message ?: "Failed to load games. Please check your network connection."
+                )
+            }
+        }
+    }
+
+    fun onSearchChange(query: String) {
+        searchQuery = query
+        updateSuccessState()
+    }
+
+    fun onGenreSelected(genre: String) {
+        selectedGenre = genre
+        updateSuccessState()
+    }
+
+    fun onFavouriteClick(gameId: Int) {
+        favouriteIds = if (gameId in favouriteIds) favouriteIds - gameId else favouriteIds + gameId
+        updateSuccessState()
+    }
+
+    fun onRetry() {
+        loadGames()
+    }
+
+    fun getGame(id: Int): Game? = allGames.find { it.id == id }
+
+    fun fetchLocationAndCity(context: Context) {
+        val permissionCheck = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+            _locationUiState.value = LocationUiState.Error("Location permission not granted")
+            return
+        }
+
+        viewModelScope.launch {
+            _locationUiState.value = LocationUiState.Loading
+            try {
+                val detectedCity = withContext(Dispatchers.IO) {
+                    getLocationAndGeocode(context.applicationContext)
+                }
+                val finalCity = detectedCity ?: "Seattle"
+                val items = getWorkshopItemsForCity(finalCity)
+                _locationUiState.value = LocationUiState.Success(
+                    city = finalCity,
+                    workshopItems = items
+                )
+            } catch (e: Exception) {
+                _locationUiState.value = LocationUiState.Error(
+                    e.message ?: "Failed to fetch location"
+                )
+            }
+        }
+    }
+
+    fun onPermissionDenied() {
+        _locationUiState.value = LocationUiState.Error(
+            "Location permission denied. Please grant approximate location permission to see popular mods near you."
+        )
+    }
+
+    @Suppress("DEPRECATION", "MissingPermission")
+    private suspend fun getLocationAndGeocode(context: Context): String? {
+        val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+            ?: return null
+
+        var bestLocation: Location? = null
+
+        // 1. Try getCurrentLocation on API 30+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                bestLocation = suspendCancellableCoroutine { cont ->
+                    val cancellationSignal = android.os.CancellationSignal()
+                    cont.invokeOnCancellation { cancellationSignal.cancel() }
+                    try {
+                        locationManager.getCurrentLocation(
+                            LocationManager.GPS_PROVIDER,
+                            cancellationSignal,
+                            context.mainExecutor
+                        ) { loc ->
+                            if (cont.isActive) cont.resume(loc)
+                        }
+                    } catch (_: Exception) {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "getCurrentLocation error", e)
+            }
+        }
+
+        // 2. Try requestSingleUpdate for fresh GPS/Network fix
+        if (bestLocation == null) {
+            try {
+                bestLocation = suspendCancellableCoroutine { cont ->
+                    val listener = object : LocationListener {
+                        override fun onLocationChanged(location: Location) {
+                            try { locationManager.removeUpdates(this) } catch (_: Exception) {}
+                            if (cont.isActive) cont.resume(location)
+                        }
+                        @Deprecated("Deprecated in Java")
+                        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                        override fun onProviderEnabled(provider: String) {}
+                        override fun onProviderDisabled(provider: String) {}
+                    }
+                    cont.invokeOnCancellation {
+                        try { locationManager.removeUpdates(listener) } catch (_: Exception) {}
+                    }
+
+                    val provider = when {
+                        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                        else -> locationManager.getProviders(true).firstOrNull()
+                    }
+
+                    if (provider != null) {
+                        try {
+                            locationManager.requestSingleUpdate(provider, listener, android.os.Looper.getMainLooper())
+                        } catch (_: Exception) {
+                            if (cont.isActive) cont.resume(null)
+                        }
+                    } else {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "requestSingleUpdate error", e)
+            }
+        }
+
+        // 3. Fallback to freshest cached location across providers
+        if (bestLocation == null) {
+            for (provider in locationManager.getProviders(true)) {
+                try {
+                    val loc = locationManager.getLastKnownLocation(provider) ?: continue
+                    if (bestLocation == null || loc.time > bestLocation.time) {
+                        bestLocation = loc
+                    }
+                } catch (e: Exception) {
+                    Log.e("GameVault", "getLastKnownLocation error", e)
+                }
+            }
+        }
+
+        if (bestLocation != null) {
+            try {
+                val geocoder = Geocoder(context, Locale.getDefault())
+                val addresses = geocoder.getFromLocation(bestLocation.latitude, bestLocation.longitude, 1)
+                if (!addresses.isNullOrEmpty()) {
+                    val addr = addresses[0]
+                    val city = addr.locality ?: addr.subAdminArea ?: addr.adminArea ?: addr.countryName
+                    if (!city.isNullOrBlank()) return city
+                }
+            } catch (e: Exception) {
+                Log.e("GameVault", "Reverse geocoding error", e)
+            }
+            return getCityFromCoordinates(bestLocation.latitude, bestLocation.longitude)
+        }
+        return null
+    }
+
+    private fun getCityFromCoordinates(lat: Double, lng: Double): String {
+        if (lat in 42.0..44.5 && lng in 76.0..78.5) return "Almaty"
+        if (lat in 47.0..48.5 && lng in -123.5..-121.0) return "Seattle"
+        if (lat in 37.0..38.5 && lng in -123.0..-121.0) return "San Francisco"
+        if (lat in 40.0..41.5 && lng in -74.5..-73.0) return "New York"
+        if (lat in 51.0..52.5 && lng in -1.5..1.0) return "London"
+        if (lat in 35.0..36.5 && lng in 139.0..140.5) return "Tokyo"
+        if (lat in 48.0..49.2 && lng in 2.0..2.6) return "Paris"
+
+        return "Region (${String.format(Locale.US, "%.2f", lat)}, ${String.format(Locale.US, "%.2f", lng)})"
+    }
+
+    private fun updateSuccessState() {
+        val filtered = allGames.filter { game ->
+            val genreOk = selectedGenre == "All" || game.genre == selectedGenre
+            val searchOk = game.title.contains(searchQuery, ignoreCase = true)
+            genreOk && searchOk
+        }
+        val favourites = allGames.filter { it.id in favouriteIds }
+        val genres = listOf("All") + allGames.map { it.genre }.distinct()
+
+        _uiState.value = GameUiState.Success(
+            games = filtered,
+            allGames = allGames,
+            favouriteGames = favourites,
+            genres = genres,
+            searchQuery = searchQuery,
+            selectedGenre = selectedGenre,
+            favouriteIds = favouriteIds
+        )
+    }
+
+    fun signOut() {
+        authRepository.signOut()
+    }
+
+    override fun onCleared() {
+        Log.d("GameVault", "GameViewModel onCleared")
+        super.onCleared()
+    }
+}
+</file>
+
+<file path="app/src/main/res/drawable/ic_launcher_background.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#3DDC84"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9,0L9,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,0L19,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M29,0L29,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39,0L39,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49,0L49,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M59,0L59,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M69,0L69,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79,0L79,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M89,0L89,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M99,0L99,108"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,9L108,9"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,19L108,19"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,29L108,29"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,39L108,39"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,49L108,49"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,59L108,59"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,69L108,69"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,79L108,79"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,89L108,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,99L108,99"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,29L89,29"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,39L89,39"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,49L89,49"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,59L89,59"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,69L89,69"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19,79L89,79"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M29,19L29,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M39,19L39,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49,19L49,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M59,19L59,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M69,19L69,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79,19L79,89"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FFFFFF" />
+</vector>
+</file>
+
+<file path="app/src/main/res/drawable/ic_launcher_foreground.xml">
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M31,63.928c0,0 6.4,-11 12.1,-13.1c7.2,-2.6 26,-1.4 26,-1.4l38.1,38.1L107,108.928l-32,-1L31,63.928z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="85.84757"
+                android:endY="92.4963"
+                android:startX="42.9492"
+                android:startY="49.59793"
+                android:type="linear">
+                <item
+                    android:color="#44000000"
+                    android:offset="0.0" />
+                <item
+                    android:color="#00000000"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="nonZero"
+        android:pathData="M65.3,45.828l3.8,-6.6c0.2,-0.4 0.1,-0.9 -0.3,-1.1c-0.4,-0.2 -0.9,-0.1 -1.1,0.3l-3.9,6.7c-6.3,-2.8 -13.4,-2.8 -19.7,0l-3.9,-6.7c-0.2,-0.4 -0.7,-0.5 -1.1,-0.3C38.8,38.328 38.7,38.828 38.9,39.228l3.8,6.6C36.2,49.428 31.7,56.028 31,63.928h46C76.3,56.028 71.8,49.428 65.3,45.828zM43.4,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2c-0.3,-0.7 -0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C45.3,56.528 44.5,57.328 43.4,57.328L43.4,57.328zM64.6,57.328c-0.8,0 -1.5,-0.5 -1.8,-1.2s-0.1,-1.5 0.4,-2.1c0.5,-0.5 1.4,-0.7 2.1,-0.4c0.7,0.3 1.2,1 1.2,1.8C66.5,56.528 65.6,57.328 64.6,57.328L64.6,57.328z"
+        android:strokeWidth="1"
+        android:strokeColor="#00000000" />
+</vector>
+</file>
+
+<file path="app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+</file>
+
+<file path="app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+</file>
+
+<file path="app/src/main/res/values/colors.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
+</file>
+
+<file path="app/src/main/res/values/strings.xml">
+<resources>
+    <string name="app_name">GameVault</string>
+</resources>
+</file>
+
+<file path="app/src/main/res/values/themes.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.GameVault" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
+</file>
+
+<file path="app/src/main/res/xml/backup_rules.xml">
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample backup rules file; uncomment and customize as necessary.
+   See https://developer.android.com/guide/topics/data/autobackup
+   for details.
+   Note: This file is ignored for devices older than API 31
+   See https://developer.android.com/about/versions/12/backup-restore
+-->
+<full-backup-content>
+    <!--
+   <include domain="sharedpref" path="."/>
+   <exclude domain="sharedpref" path="device.xml"/>
+-->
+</full-backup-content>
+</file>
+
+<file path="app/src/main/res/xml/data_extraction_rules.xml">
+<?xml version="1.0" encoding="utf-8"?><!--
+   Sample data extraction rules file; uncomment and customize as necessary.
+   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
+   for details.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- TODO: Use <include> and <exclude> to control what is backed up.
+        <include .../>
+        <exclude .../>
+        -->
+    </cloud-backup>
+    <!--
+    <device-transfer>
+        <include .../>
+        <exclude .../>
+    </device-transfer>
+    -->
+</data-extraction-rules>
+</file>
+
+<file path="app/src/main/AndroidManifest.xml">
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+    <application
+        android:name=".GameVaultApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GameVault">
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="gamevault_default" />
+
+        <service android:name=".PushService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.GameVault"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+</file>
+
+<file path="app/src/test/java/com/example/gamevault/ExampleUnitTest.kt">
+package com.example.gamevault
+
+import org.junit.Test
+
+import org.junit.Assert.*
+
+/**
+ * Example local unit test, which will execute on the development machine (host).
+ *
+ * See [testing documentation](http://d.android.com/tools/testing).
+ */
+class ExampleUnitTest {
+    @Test
+    fun addition_isCorrect() {
+        assertEquals(4, 2 + 2)
+    }
+}
+</file>
+
+<file path="build.gradle.kts">
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.google.services) apply false
+}
+</file>
+
+<file path="settings.gradle.kts">
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "GameVault"
+include(":app")
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/navigation/AppNavigation.kt">
+package com.example.gamevault.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.gamevault.domain.repository.AuthRepository
+import com.example.gamevault.ui.screens.FavouritesRoute
+import com.example.gamevault.ui.screens.GameDetailRoute
+import com.example.gamevault.ui.screens.LibraryRoute
+import com.example.gamevault.ui.screens.LoginRoute
+import com.example.gamevault.viewmodel.GameViewModel
+import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
+
+@Composable
+fun AppNavigation() {
+    val navController = rememberNavController()
+    val authRepository: AuthRepository = koinInject()
+
+    val startDestination = remember {
+        if (authRepository.currentUserId != null) "library" else "login"
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        composable("login") {
+            LoginRoute(
+                onSignedIn = {
+                    navController.navigate("library") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable("library") {
+            // ViewModels created here belong to this screen's back stack entry.
+            LibraryRoute(
+                gameViewModel = koinViewModel(),
+                favouritesViewModel = koinViewModel(),
+                onGameClick = { id -> navController.navigate("detail/$id") },
+                onFavouritesClick = {
+                    navController.navigate("favourites") { launchSingleTop = true }
+                },
+                onSignedOut = {
+                    navController.navigate("login") {
+                        popUpTo("library") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable("favourites") { entry ->
+            val libraryEntry = remember(entry) { navController.getBackStackEntry("library") }
+            FavouritesRoute(
+                favouritesViewModel = koinViewModel(viewModelStoreOwner = libraryEntry),
+                onBackClick = { navController.popBackStack() },
+                onGameClick = { id -> navController.navigate("detail/$id") }
+            )
+        }
+
+        composable(
+            route = "detail/{gameId}",
+            arguments = listOf(navArgument("gameId") { type = NavType.IntType })
+        ) { entry ->
+            val libraryEntry = remember(entry) { navController.getBackStackEntry("library") }
+            val gameId = entry.arguments?.getInt("gameId") ?: 0
+            GameDetailRoute(
+                gameViewModel = koinViewModel(viewModelStoreOwner = libraryEntry),
+                favouritesViewModel = koinViewModel(viewModelStoreOwner = libraryEntry),
+                gameId = gameId,
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/EmptyState.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    message: String,
+    modifier: Modifier = Modifier,
+    actionText: String? = null,
+    onActionClick: () -> Unit = {}
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(Spacing.lg),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        // Decorative icon: the title text below already explains the state.
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(64.dp)
+        )
+        Spacer(modifier = Modifier.height(Spacing.md))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(Spacing.xs))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        if (actionText != null) {
+            Spacer(modifier = Modifier.height(Spacing.md))
+            Button(onClick = onActionClick) { Text(actionText) }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EmptyStatePreview() {
+    GameVaultTheme {
+        EmptyState(
+            icon = Icons.Default.Favorite,
+            title = "No favourites yet",
+            message = "Tap the heart on a game to save it here."
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EmptyStateWithButtonPreview() {
+    GameVaultTheme(darkTheme = true) {
+        EmptyState(
+            icon = Icons.Default.Favorite,
+            title = "Something went wrong",
+            message = "Could not load games.",
+            actionText = "Retry"
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/GameBottomBar.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.gamevault.ui.theme.GameVaultTheme
+
+@Composable
+fun GameBottomBar(
+    isLibrarySelected: Boolean,
+    favouriteCount: Int,
+    onLibraryClick: () -> Unit,
+    onFavouritesClick: () -> Unit
+) {
+    NavigationBar {
+        NavigationBarItem(
+            selected = isLibrarySelected,
+            onClick = onLibraryClick,
+            icon = { Icon(Icons.Default.Home, contentDescription = "Library") },
+            label = { Text("Library") }
+        )
+        NavigationBarItem(
+            selected = !isLibrarySelected,
+            onClick = onFavouritesClick,
+            icon = {
+                BadgedBox(
+                    badge = {
+                        if (favouriteCount > 0) {
+                            Badge { Text(favouriteCount.toString()) }
+                        }
+                    }
+                ) {
+                    Icon(Icons.Default.Favorite, contentDescription = "Favourites")
+                }
+            },
+            label = { Text("Favourites") }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameBottomBarPreview() {
+    GameVaultTheme {
+        GameBottomBar(
+            isLibrarySelected = true,
+            favouriteCount = 3,
+            onLibraryClick = {},
+            onFavouritesClick = {}
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/components/GameCard.kt">
+package com.example.gamevault.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.ui.previewGames
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun GameCard(
+    game: Game,
+    isFavourite: Boolean,
+    onClick: () -> Unit,
+    onFavouriteClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = game.imageRes),
+                contentDescription = "Cover art of ${game.title}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 96.dp, height = 120.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+            Spacer(modifier = Modifier.width(Spacing.md))
+            Column(modifier = Modifier.weight(1f)) {
+                GenreChip(text = game.genre)
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                Text(
+                    text = game.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(Spacing.xs))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Rating",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(Spacing.xs))
+                    Text(
+                        text = "${game.rating}  •  ${game.releaseYear}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            // IconButton is 48dp by default.
+            IconButton(onClick = onFavouriteClick) {
+                Icon(
+                    imageVector = if (isFavourite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = if (isFavourite) "Remove ${game.title} from favourites"
+                    else "Add ${game.title} to favourites",
+                    tint = if (isFavourite) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameCardPreview() {
+    GameVaultTheme {
+        GameCard(
+            game = previewGames[1],   // long title
+            isFavourite = true,
+            onClick = {},
+            onFavouriteClick = {},
+            modifier = Modifier.padding(Spacing.md)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameCardDarkPreview() {
+    GameVaultTheme(darkTheme = true) {
+        GameCard(
+            game = previewGames[2],
+            isFavourite = false,
+            onClick = {},
+            onFavouriteClick = {},
+            modifier = Modifier.padding(Spacing.md)
+        )
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/screens/FavouritesScreen.kt">
+package com.example.gamevault.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gamevault.domain.model.Favourite
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.presentation.FavouritesUiState
+import com.example.gamevault.presentation.FavouritesViewModel
+import com.example.gamevault.ui.components.EmptyState
+import com.example.gamevault.ui.components.GameBottomBar
+import com.example.gamevault.ui.components.GameCard
+import com.example.gamevault.ui.components.SectionHeader
+import com.example.gamevault.ui.previewGames
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+
+@Composable
+fun FavouritesRoute(
+    favouritesViewModel: FavouritesViewModel,
+    onBackClick: () -> Unit,
+    onGameClick: (Int) -> Unit
+) {
+    val state by favouritesViewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) { favouritesViewModel.logScreen("favourites") }
+
+    FavouritesScreen(
+        state = state,
+        onBackClick = onBackClick,
+        onGameClick = onGameClick,
+        onFavouriteClick = favouritesViewModel::onFavouriteClick,
+        onPlayedChange = favouritesViewModel::onPlayedChange
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FavouritesScreen(
+    state: FavouritesUiState,
+    onBackClick: () -> Unit,
+    onGameClick: (Int) -> Unit,
+    onFavouriteClick: (Game) -> Unit,
+    onPlayedChange: (Int, Boolean) -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Favourites") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            GameBottomBar(
+                isLibrarySelected = false,
+                favouriteCount = (state as? FavouritesUiState.Success)?.ids?.size ?: 0,
+                onLibraryClick = onBackClick,
+                onFavouritesClick = {}
+            )
+        }
+    ) { innerPadding ->
+        when (state) {
+            FavouritesUiState.Loading -> {
+                Box(
+                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is FavouritesUiState.Error -> {
+                EmptyState(
+                    icon = Icons.Default.Info,
+                    title = "Something went wrong",
+                    message = state.message,
+                    modifier = Modifier.padding(innerPadding).fillMaxSize()
+                )
+            }
+
+            is FavouritesUiState.Success -> {
+                Column(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .padding(horizontal = Spacing.md)
+                ) {
+                    SectionHeader(text = "Your favourite games")
+                    Spacer(modifier = Modifier.height(Spacing.sm))
+
+                    if (state.favourites.isEmpty()) {
+                        EmptyState(
+                            icon = Icons.Default.Favorite,
+                            title = "No favourites yet",
+                            message = "Tap the heart on any game to save it here.",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                            contentPadding = PaddingValues(bottom = Spacing.md)
+                        ) {
+                            items(state.favourites, key = { it.game.id }) { favourite ->
+                                Column {
+                                    GameCard(
+                                        game = favourite.game,
+                                        isFavourite = true,
+                                        onClick = { onGameClick(favourite.game.id) },
+                                        onFavouriteClick = { onFavouriteClick(favourite.game) }
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Checkbox(
+                                            checked = favourite.played,
+                                            onCheckedChange = { onPlayedChange(favourite.game.id, it) }
+                                        )
+                                        Text(
+                                            text = "Played",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------- Previews ----------
+private val favourites = listOf(
+    Favourite(previewGames[0], played = true),
+    Favourite(previewGames[1], played = false)
+)
+
+@Composable
+private fun PreviewFavourites(state: FavouritesUiState, darkTheme: Boolean = false) {
+    GameVaultTheme(darkTheme = darkTheme) {
+        FavouritesScreen(state, {}, {}, {}, { _, _ -> })
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FavouritesContentPreview() = PreviewFavourites(FavouritesUiState.Success(favourites))
+
+@Preview(showBackground = true)
+@Composable
+fun FavouritesLoadingPreview() = PreviewFavourites(FavouritesUiState.Loading)
+
+@Preview(showBackground = true)
+@Composable
+fun FavouritesErrorPreview() =
+    PreviewFavourites(FavouritesUiState.Error("Could not load your favourites. Check your connection."))
+
+@Preview(showBackground = true)
+@Composable
+fun FavouritesEmptyDarkPreview() = PreviewFavourites(FavouritesUiState.Success(emptyList()), darkTheme = true)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/screens/GameDetailScreen.kt">
+package com.example.gamevault.ui.screens
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.presentation.FavouritesUiState
+import com.example.gamevault.presentation.FavouritesViewModel
+import com.example.gamevault.ui.components.EmptyState
+import com.example.gamevault.ui.components.InfoCard
+import com.example.gamevault.ui.components.SectionHeader
+import com.example.gamevault.ui.previewGames
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+import com.example.gamevault.viewmodel.GameViewModel
+
+@Composable
+fun GameDetailRoute(
+    gameViewModel: GameViewModel,
+    favouritesViewModel: FavouritesViewModel,
+    gameId: Int,
+    onBackClick: () -> Unit
+) {
+    val favouritesState by favouritesViewModel.state.collectAsStateWithLifecycle()
+    val game = gameViewModel.getGame(gameId)
+
+    LaunchedEffect(Unit) { favouritesViewModel.logScreen("game_details") }
+
+    GameDetailScreen(
+        game = game,
+        isFavourite = gameId in (favouritesState as? FavouritesUiState.Success)?.ids.orEmpty(),
+        onBackClick = onBackClick,
+        onToggleFavourite = { game?.let { favouritesViewModel.onFavouriteClick(it) } }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GameDetailScreen(
+    game: Game?,
+    isFavourite: Boolean,
+    onBackClick: () -> Unit,
+    onToggleFavourite: () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Game Details") },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
+                    }
+                },
+                actions = {
+                    if (game != null) {
+                        IconButton(onClick = onToggleFavourite) {
+                            Icon(
+                                imageVector = if (isFavourite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = if (isFavourite) "Remove ${game.title} from favourites"
+                                else "Add ${game.title} to favourites",
+                                tint = if (isFavourite) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (game == null) {
+            EmptyState(
+                icon = Icons.Default.Info,
+                title = "Game not found",
+                message = "This game does not exist.",
+                modifier = Modifier.padding(innerPadding).fillMaxSize()
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Image(
+                    painter = painterResource(id = game.imageRes),
+                    contentDescription = "Large cover art of ${game.title}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(260.dp)
+                )
+                Column(modifier = Modifier.padding(Spacing.md)) {
+                    Text(
+                        text = game.title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(Spacing.md))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        InfoCard(label = "RATING", value = "${game.rating} ★", modifier = Modifier.weight(1f))
+                        InfoCard(label = "YEAR", value = "${game.releaseYear}", modifier = Modifier.weight(1f))
+                        InfoCard(label = "GENRE", value = game.genre, modifier = Modifier.weight(1f))
+                    }
+                    Spacer(modifier = Modifier.height(Spacing.lg))
+                    SectionHeader(text = "About the game")
+                    Spacer(modifier = Modifier.height(Spacing.sm))
+                    Text(
+                        text = game.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameDetailScreenPreview() {
+    GameVaultTheme {
+        GameDetailScreen(game = previewGames[1], isFavourite = true, onBackClick = {}, onToggleFavourite = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameDetailScreenDarkPreview() {
+    GameVaultTheme(darkTheme = true) {
+        GameDetailScreen(game = previewGames[2], isFavourite = false, onBackClick = {}, onToggleFavourite = {})
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GameDetailScreenNotFoundPreview() {
+    GameVaultTheme {
+        GameDetailScreen(game = null, isFavourite = false, onBackClick = {}, onToggleFavourite = {})
+    }
+}
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/ui/screens/LibraryScreen.kt">
+package com.example.gamevault.ui.screens
+
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gamevault.domain.model.Game
+import com.example.gamevault.presentation.FavouritesUiState
+import com.example.gamevault.presentation.FavouritesViewModel
+import com.example.gamevault.ui.components.EmptyState
+import com.example.gamevault.ui.components.GameBottomBar
+import com.example.gamevault.ui.components.GameCard
+import com.example.gamevault.ui.components.GenreChip
+import com.example.gamevault.ui.components.RegionalWorkshopSection
+import com.example.gamevault.ui.components.SectionHeader
+import com.example.gamevault.ui.previewGames
+import com.example.gamevault.ui.theme.GameVaultTheme
+import com.example.gamevault.ui.theme.Spacing
+import com.example.gamevault.viewmodel.GameUiState
+import com.example.gamevault.viewmodel.GameViewModel
+import com.example.gamevault.viewmodel.LocationUiState
+
+// ROUTE: the only place that knows the ViewModel.
+@Composable
+fun LibraryRoute(
+    gameViewModel: GameViewModel,
+    favouritesViewModel: FavouritesViewModel,
+    onGameClick: (Int) -> Unit,
+    onFavouritesClick: () -> Unit,
+    onSignedOut: () -> Unit
+) {
+    val uiState by gameViewModel.uiState.collectAsStateWithLifecycle()
+    val locationUiState by gameViewModel.locationUiState.collectAsStateWithLifecycle()
+    val favouritesState by favouritesViewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) { favouritesViewModel.logScreen("library") }
+
+    val favouriteIds = (favouritesState as? FavouritesUiState.Success)?.ids.orEmpty()
+
+    LibraryScreen(
+        uiState = uiState,
+        locationUiState = locationUiState,
+        favouriteIds = favouriteIds,
+        onSearchChange = gameViewModel::onSearchChange,
+        onGenreSelected = gameViewModel::onGenreSelected,
+        onFavouriteClick = { game -> favouritesViewModel.onFavouriteClick(game) },
+        onGameClick = onGameClick,
+        onRetry = gameViewModel::onRetry,
+        onFavouritesTabClick = onFavouritesClick,
+        onFetchLocation = gameViewModel::fetchLocationAndCity,
+        onPermissionDenied = gameViewModel::onPermissionDenied,
+        onSignOutClick = {
+            gameViewModel.signOut()
+            onSignedOut()
+        }
+    )
+}
+
+// SCREEN: stateless. Gets state + lambdas, no ViewModel, no logic.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LibraryScreen(
+    uiState: GameUiState,
+    locationUiState: LocationUiState = LocationUiState.Idle,
+    favouriteIds: Set<Int> = emptySet(),
+    onSearchChange: (String) -> Unit,
+    onGenreSelected: (String) -> Unit,
+    onFavouriteClick: (Game) -> Unit,
+    onGameClick: (Int) -> Unit,
+    onRetry: () -> Unit,
+    onFavouritesTabClick: () -> Unit,
+    onFetchLocation: (Context) -> Unit = {},
+    onPermissionDenied: () -> Unit = {},
+    onSignOutClick: () -> Unit = {}
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("GameVault") },
+                actions = { TextButton(onClick = onSignOutClick) { Text("Sign out") } }
+            )
+        },
+        bottomBar = {
+            GameBottomBar(
+                isLibrarySelected = true,
+                favouriteCount = favouriteIds.size,
+                onLibraryClick = {},
+                onFavouritesClick = onFavouritesTabClick
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            when (val state = uiState) {
+                is GameUiState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                is GameUiState.Error -> {
+                    EmptyState(
+                        icon = Icons.Default.Info,
+                        title = "Something went wrong",
+                        message = state.message,
+                        modifier = Modifier.fillMaxSize(),
+                        actionText = "Retry",
+                        onActionClick = onRetry
+                    )
+                }
+                is GameUiState.Success -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = Spacing.md)
+                    ) {
+                        OutlinedTextField(
+                            value = state.searchQuery,
+                            onValueChange = onSearchChange,
+                            placeholder = { Text("Search games") },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing.sm))
+
+                        RegionalWorkshopSection(
+                            locationUiState = locationUiState,
+                            onFetchLocation = onFetchLocation,
+                            onPermissionDenied = onPermissionDenied
+                        )
+
+                        Spacer(modifier = Modifier.height(Spacing.sm))
+                        SectionHeader(text = "Genres")
+
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                            items(state.genres) { genre ->
+                                GenreChip(
+                                    text = genre,
+                                    selected = genre == state.selectedGenre,
+                                    onClick = { onGenreSelected(genre) }
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(Spacing.sm))
+                        SectionHeader(text = "All games")
+                        Spacer(modifier = Modifier.height(Spacing.sm))
+
+                        if (state.games.isEmpty()) {
+                            EmptyState(
+                                icon = Icons.Default.Search,
+                                title = "No games found",
+                                message = "Try a different search or pick another genre.",
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+                                contentPadding = PaddingValues(bottom = Spacing.md)
+                            ) {
+                                items(state.games, key = { it.id }) { game ->
+                                    GameCard(
+                                        game = game,
+                                        isFavourite = game.id in favouriteIds,
+                                        onClick = { onGameClick(game.id) },
+                                        onFavouriteClick = { onFavouriteClick(game) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------- Previews: fake UiState objects, no ViewModel ----------
+private val contentState = GameUiState.Success(
+    games = previewGames,
+    genres = listOf("All", "Action RPG", "Roguelike"),
+    searchQuery = "",
+    selectedGenre = "All"
+)
+
+@Composable
+private fun PreviewLibrary(state: GameUiState, darkTheme: Boolean = false) {
+    GameVaultTheme(darkTheme = darkTheme) {
+        LibraryScreen(
+            uiState = state,
+            favouriteIds = setOf(1),
+            onSearchChange = {}, onGenreSelected = {}, onFavouriteClick = {},
+            onGameClick = {}, onRetry = {}, onFavouritesTabClick = {},
+            onSignOutClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LibraryLoadingPreview() = PreviewLibrary(GameUiState.Loading)
+
+@Preview(showBackground = true)
+@Composable
+fun LibraryContentPreview() = PreviewLibrary(contentState)
+
+@Preview(showBackground = true)
+@Composable
+fun LibraryEmptyPreview() = PreviewLibrary(contentState.copy(games = emptyList(), searchQuery = "zzz"))
+
+@Preview(showBackground = true)
+@Composable
+fun LibraryErrorPreview() =
+    PreviewLibrary(GameUiState.Error("Could not load games."))
+
+@Preview(showBackground = true)
+@Composable
+fun LibraryContentDarkPreview() = PreviewLibrary(contentState, darkTheme = true)
+</file>
+
+<file path="app/src/main/java/com/example/gamevault/MainActivity.kt">
+package com.example.gamevault
+
+import android.os.Bundle
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import com.example.gamevault.navigation.AppNavigation
+import com.example.gamevault.ui.theme.GameVaultTheme
+
+class MainActivity : ComponentActivity() {
+    private val tag = "GameVault"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.d(tag, "Activity onCreate")
+        enableEdgeToEdge()
+        setContent {
+            GameVaultTheme {
+                AppNavigation()
+            }
+        }
+    }
+
+    override fun onStart() { super.onStart(); Log.d(tag, "Activity onStart") }
+    override fun onResume() { super.onResume(); Log.d(tag, "Activity onResume") }
+    override fun onPause() { super.onPause(); Log.d(tag, "Activity onPause") }
+    override fun onStop() { super.onStop(); Log.d(tag, "Activity onStop") }
+    override fun onDestroy() { super.onDestroy(); Log.d(tag, "Activity onDestroy") }
+}
+</file>
+
+<file path="app/build.gradle.kts">
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
+}
+
+android {
+    namespace = "com.example.gamevault"
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId = "com.example.gamevault"
+        minSdk = 24
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+
+dependencies {
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.navigation:navigation-compose:2.8.9")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+
+    testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.junit)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+}
+</file>
+
+</files>

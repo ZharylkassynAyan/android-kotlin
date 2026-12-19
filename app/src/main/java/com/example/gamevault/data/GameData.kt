@@ -1,7 +1,7 @@
 package com.example.gamevault.data
 
 import com.example.gamevault.R
-import com.example.gamevault.model.Game
+import com.example.gamevault.domain.model.Game
 
 val allGames = listOf(
     Game(

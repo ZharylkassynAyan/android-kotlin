@@ -29,7 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.gamevault.model.Game
+import com.example.gamevault.domain.model.Game
 import com.example.gamevault.ui.previewGames
 import com.example.gamevault.ui.theme.GameVaultTheme
 import com.example.gamevault.ui.theme.Spacing
