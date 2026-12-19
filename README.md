@@ -174,6 +174,20 @@ com.example.gamevault/
 
 ---
 
+<img width="440" height="972" alt="image" src="https://github.com/user-attachments/assets/fd66b68d-9d76-43e0-9573-770e467dcdf4" />
+<img width="427" height="967" alt="image" src="https://github.com/user-attachments/assets/d3b36f19-3bb3-4adb-aac6-a85175d1b5f3" />
+<img width="437" height="976" alt="image" src="https://github.com/user-attachments/assets/5829176c-adde-4713-8cbf-2d1b42920c1a" />
+
+<img width="442" height="973" alt="image" src="https://github.com/user-attachments/assets/31f36b2e-f960-4bd3-8205-d0072168b4ea" />
+<img width="440" height="972" alt="image" src="https://github.com/user-attachments/assets/4d2aedaa-d5b1-4c0e-bedc-884e4f4c23ed" />
+<img width="445" height="977" alt="image" src="https://github.com/user-attachments/assets/7d71ea2d-ab43-4798-ba7f-9975279c8182" />
+
+---
+
+https://github.com/user-attachments/assets/e17c4042-7654-44cb-ada0-7148675b96a7
+
+---
+
 ## Setup Instructions
 
 ### 1. Requirements
