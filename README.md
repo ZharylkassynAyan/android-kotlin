@@ -188,8 +188,7 @@ com.example.gamevault/
 
 ## Demo Video
 
-
-https://github.com/user-attachments/assets/b82837fb-49be-423c-8a0f-991ef4582369
+https://github.com/user-attachments/assets/4f8dde89-04e5-4ad1-95a1-b829d8f9da57
 
 ---
 
