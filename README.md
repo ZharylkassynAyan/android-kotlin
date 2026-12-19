@@ -1,4 +1,4 @@
-#🎮 GameVault
+🎮 GameVault
 
 GameVault is an Android app where users can browse games, search for their favourite games, and save them to their personal list.
 
