@@ -1,8 +1,8 @@
 package com.example.gamevault
 
 import com.example.gamevault.data.getWorkshopItemsForCity
-import com.example.gamevault.viewmodel.LocationUiState
-import com.example.gamevault.viewmodel.LocationViewModel
+import com.example.gamevault.presentation.LocationUiState
+import com.example.gamevault.presentation.LocationViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -27,8 +27,7 @@ class LocationViewModelTest {
         viewModel.onPermissionDenied()
         val state = viewModel.locationUiState.value
         assertTrue(state is LocationUiState.Error)
-        val errorMessage = (state as LocationUiState.Error).message
-        assertTrue(errorMessage.contains("permission", ignoreCase = true))
+        assertEquals(R.string.location_permission_denied, (state as LocationUiState.Error).messageRes)
     }
 
     @Test

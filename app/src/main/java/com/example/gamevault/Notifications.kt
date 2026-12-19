@@ -15,7 +15,7 @@ object Notifications {
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL_ID, "GameVault", NotificationManager.IMPORTANCE_DEFAULT)
+            val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.app_name), NotificationManager.IMPORTANCE_DEFAULT)
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }

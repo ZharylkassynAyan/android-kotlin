@@ -1,4 +1,4 @@
-package com.example.gamevault.viewmodel
+package com.example.gamevault.presentation
 
 import android.Manifest
 import android.content.Context
@@ -13,10 +13,8 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.gamevault.R
 import com.example.gamevault.data.getWorkshopItemsForCity
-import com.example.gamevault.domain.model.Game
-import com.example.gamevault.domain.repository.AuthRepository
-import com.example.gamevault.domain.repository.GameRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,62 +25,10 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.coroutines.resume
 
-class GameViewModel(
-    private val repository: GameRepository,
-    private val authRepository: AuthRepository
-) : ViewModel() {
-
-    private val _uiState = MutableStateFlow<GameUiState>(GameUiState.Loading)
-    val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
-    val state: StateFlow<GameUiState> = uiState
+class LocationViewModel : ViewModel() {
 
     private val _locationUiState = MutableStateFlow<LocationUiState>(LocationUiState.Idle)
     val locationUiState: StateFlow<LocationUiState> = _locationUiState.asStateFlow()
-
-    private var allGames: List<Game> = emptyList()
-    private var favouriteIds: Set<Int> = emptySet()
-    private var searchQuery: String = ""
-    private var selectedGenre: String = "All"
-
-    init {
-        Log.d("GameVault", "GameViewModel init")
-        loadGames()
-    }
-
-    fun loadGames() {
-        viewModelScope.launch {
-            _uiState.value = GameUiState.Loading
-            try {
-                allGames = repository.getGames()
-                updateSuccessState()
-            } catch (e: Exception) {
-                _uiState.value = GameUiState.Error(
-                    e.message ?: "Failed to load games. Please check your network connection."
-                )
-            }
-        }
-    }
-
-    fun onSearchChange(query: String) {
-        searchQuery = query
-        updateSuccessState()
-    }
-
-    fun onGenreSelected(genre: String) {
-        selectedGenre = genre
-        updateSuccessState()
-    }
-
-    fun onFavouriteClick(gameId: Int) {
-        favouriteIds = if (gameId in favouriteIds) favouriteIds - gameId else favouriteIds + gameId
-        updateSuccessState()
-    }
-
-    fun onRetry() {
-        loadGames()
-    }
-
-    fun getGame(id: Int): Game? = allGames.find { it.id == id }
 
     fun fetchLocationAndCity(context: Context) {
         val permissionCheck = ContextCompat.checkSelfPermission(
@@ -90,7 +36,7 @@ class GameViewModel(
             Manifest.permission.ACCESS_COARSE_LOCATION
         )
         if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-            _locationUiState.value = LocationUiState.Error("Location permission not granted")
+            _locationUiState.value = LocationUiState.Error(R.string.location_permission_missing)
             return
         }
 
@@ -107,17 +53,13 @@ class GameViewModel(
                     workshopItems = items
                 )
             } catch (e: Exception) {
-                _locationUiState.value = LocationUiState.Error(
-                    e.message ?: "Failed to fetch location"
-                )
+                _locationUiState.value = LocationUiState.Error(R.string.location_failed)
             }
         }
     }
 
     fun onPermissionDenied() {
-        _locationUiState.value = LocationUiState.Error(
-            "Location permission denied. Please grant approximate location permission to see popular mods near you."
-        )
+        _locationUiState.value = LocationUiState.Error(R.string.location_permission_denied)
     }
 
     @Suppress("DEPRECATION", "MissingPermission")
@@ -230,34 +172,5 @@ class GameViewModel(
         if (lat in 48.0..49.2 && lng in 2.0..2.6) return "Paris"
 
         return "Region (${String.format(Locale.US, "%.2f", lat)}, ${String.format(Locale.US, "%.2f", lng)})"
-    }
-
-    private fun updateSuccessState() {
-        val filtered = allGames.filter { game ->
-            val genreOk = selectedGenre == "All" || game.genre == selectedGenre
-            val searchOk = game.title.contains(searchQuery, ignoreCase = true)
-            genreOk && searchOk
-        }
-        val favourites = allGames.filter { it.id in favouriteIds }
-        val genres = listOf("All") + allGames.map { it.genre }.distinct()
-
-        _uiState.value = GameUiState.Success(
-            games = filtered,
-            allGames = allGames,
-            favouriteGames = favourites,
-            genres = genres,
-            searchQuery = searchQuery,
-            selectedGenre = selectedGenre,
-            favouriteIds = favouriteIds
-        )
-    }
-
-    fun signOut() {
-        authRepository.signOut()
-    }
-
-    override fun onCleared() {
-        Log.d("GameVault", "GameViewModel onCleared")
-        super.onCleared()
     }
 }

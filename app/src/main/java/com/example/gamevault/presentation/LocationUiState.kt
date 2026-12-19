@@ -1,5 +1,6 @@
-package com.example.gamevault.viewmodel
+package com.example.gamevault.presentation
 
+import androidx.annotation.StringRes
 import com.example.gamevault.domain.model.WorkshopItem
 
 sealed interface LocationUiState {
@@ -9,5 +10,5 @@ sealed interface LocationUiState {
         val city: String,
         val workshopItems: List<WorkshopItem> = emptyList()
     ) : LocationUiState
-    data class Error(val message: String) : LocationUiState
+    data class Error(@StringRes val messageRes: Int) : LocationUiState
 }

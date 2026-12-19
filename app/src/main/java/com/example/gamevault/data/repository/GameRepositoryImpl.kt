@@ -1,42 +1,24 @@
 package com.example.gamevault.data.repository
 
-import com.example.gamevault.R
+import com.example.gamevault.data.local.GameDao
 import com.example.gamevault.data.remote.GameApiService
-import com.example.gamevault.data.remote.GameDto
+import com.example.gamevault.data.toDomain
+import com.example.gamevault.data.toEntity
 import com.example.gamevault.domain.model.Game
 import com.example.gamevault.domain.repository.GameRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
+// The database is the single source of truth: the screen reads from it, the network only fills it.
 class GameRepositoryImpl(
-    private val apiService: GameApiService
+    private val apiService: GameApiService,
+    private val dao: GameDao
 ) : GameRepository {
 
-    override suspend fun getGames(): List<Game> {
-        val dtos = apiService.getGames()
-        return dtos.map { it.toDomainModel() }
-    }
+    override fun observeGames(): Flow<List<Game>> =
+        dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
-    private fun GameDto.toDomainModel(): Game {
-        val imageRes = when (id) {
-            1 -> R.drawable.img_ark
-            2 -> R.drawable.img_dbh
-            3 -> R.drawable.img_ds
-            4 -> R.drawable.img_hk
-            5 -> R.drawable.img_ksh
-            6 -> R.drawable.img_mhr
-            7 -> R.drawable.img_sn
-            8 -> R.drawable.img_sof
-            9 -> R.drawable.img_strw
-            10 -> R.drawable.img_ter
-            else -> R.drawable.img_ark
-        }
-        return Game(
-            id = id,
-            title = title,
-            genre = genre,
-            rating = rating,
-            releaseYear = releaseYear,
-            description = description,
-            imageRes = imageRes
-        )
+    override suspend fun refresh() {
+        dao.upsertAll(apiService.getGames().map { it.toEntity() })
     }
 }

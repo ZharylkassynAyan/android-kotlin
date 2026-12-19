@@ -10,13 +10,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 class MockDataInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
-        // Try network request. When Wi-Fi/internet is off, chain.proceed() throws IOException.
-        val response = try {
-            chain.proceed(request)
-        } catch (e: Exception) {
-            throw e
-        }
+        // The request still goes through the network, so offline it throws an IOException.
+        // The free test server has no /games endpoint, so a fixed list is returned in its place.
+        val response = chain.proceed(chain.request())
 
         val mockJson = """
             [

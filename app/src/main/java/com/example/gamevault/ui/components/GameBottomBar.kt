@@ -10,7 +10,9 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.gamevault.R
 import com.example.gamevault.ui.theme.GameVaultTheme
 
 @Composable
@@ -24,8 +26,8 @@ fun GameBottomBar(
         NavigationBarItem(
             selected = isLibrarySelected,
             onClick = onLibraryClick,
-            icon = { Icon(Icons.Default.Home, contentDescription = "Library") },
-            label = { Text("Library") }
+            icon = { Icon(Icons.Default.Home, contentDescription = null) },
+            label = { Text(stringResource(R.string.nav_library)) }
         )
         NavigationBarItem(
             selected = !isLibrarySelected,
@@ -38,10 +40,10 @@ fun GameBottomBar(
                         }
                     }
                 ) {
-                    Icon(Icons.Default.Favorite, contentDescription = "Favourites")
+                    Icon(Icons.Default.Favorite, contentDescription = null)
                 }
             },
-            label = { Text("Favourites") }
+            label = { Text(stringResource(R.string.nav_favourites)) }
         )
     }
 }

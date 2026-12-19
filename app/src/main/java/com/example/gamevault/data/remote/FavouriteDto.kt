@@ -1,6 +1,6 @@
 package com.example.gamevault.data.remote
 
-import com.example.gamevault.R
+import com.example.gamevault.data.gameImageRes
 import com.example.gamevault.domain.model.Favourite
 import com.example.gamevault.domain.model.Game
 import com.google.firebase.Timestamp
@@ -15,7 +15,6 @@ data class FavouriteDto(
     val rating: Double = 0.0,
     val releaseYear: Int = 0,
     val description: String = "",
-    val imageRes: Int = 0,
     val played: Boolean = false,
     @ServerTimestamp val createdAt: Timestamp? = null
 )
@@ -26,8 +25,7 @@ fun Game.toDto() = FavouriteDto(
     genre = genre,
     rating = rating,
     releaseYear = releaseYear,
-    description = description,
-    imageRes = imageRes
+    description = description
 )
 
 fun FavouriteDto.toFavourite() = Favourite(
@@ -38,7 +36,7 @@ fun FavouriteDto.toFavourite() = Favourite(
         rating = rating,
         releaseYear = releaseYear,
         description = description,
-        imageRes = if (imageRes != 0) imageRes else R.drawable.img_ark
+        imageRes = gameImageRes(gameId)
     ),
     played = played
 )

@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
@@ -22,15 +25,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.gamevault.R
 import com.example.gamevault.domain.model.Favourite
 import com.example.gamevault.domain.model.Game
 import com.example.gamevault.presentation.FavouritesUiState
@@ -38,6 +48,7 @@ import com.example.gamevault.presentation.FavouritesViewModel
 import com.example.gamevault.ui.components.EmptyState
 import com.example.gamevault.ui.components.GameBottomBar
 import com.example.gamevault.ui.components.GameCard
+import com.example.gamevault.ui.components.MessageEffect
 import com.example.gamevault.ui.components.SectionHeader
 import com.example.gamevault.ui.previewGames
 import com.example.gamevault.ui.theme.GameVaultTheme
@@ -50,15 +61,19 @@ fun FavouritesRoute(
     onGameClick: (Int) -> Unit
 ) {
     val state by favouritesViewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) { favouritesViewModel.logScreen("favourites") }
+    MessageEffect(favouritesViewModel.messages, snackbarHostState)
 
     FavouritesScreen(
         state = state,
+        snackbarHostState = snackbarHostState,
         onBackClick = onBackClick,
         onGameClick = onGameClick,
         onFavouriteClick = favouritesViewModel::onFavouriteClick,
-        onPlayedChange = favouritesViewModel::onPlayedChange
+        onPlayedChange = favouritesViewModel::onPlayedChange,
+        onRetry = favouritesViewModel::onRetry
     )
 }
 
@@ -69,15 +84,22 @@ fun FavouritesScreen(
     onBackClick: () -> Unit,
     onGameClick: (Int) -> Unit,
     onFavouriteClick: (Game) -> Unit,
-    onPlayedChange: (Int, Boolean) -> Unit
+    onPlayedChange: (Int, Boolean) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Favourites") },
+                title = { Text(stringResource(R.string.favourites_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back)
+                        )
                     }
                 }
             )
@@ -85,78 +107,86 @@ fun FavouritesScreen(
         bottomBar = {
             GameBottomBar(
                 isLibrarySelected = false,
-                favouriteCount = (state as? FavouritesUiState.Success)?.ids?.size ?: 0,
+                favouriteCount = (state as? FavouritesUiState.Success)?.favourites?.size ?: 0,
                 onLibraryClick = onBackClick,
                 onFavouritesClick = {}
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
-        when (state) {
-            FavouritesUiState.Loading -> {
-                Box(
-                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            when (state) {
+                FavouritesUiState.Loading ->
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
 
-            is FavouritesUiState.Error -> {
-                EmptyState(
+                is FavouritesUiState.Error -> EmptyState(
                     icon = Icons.Default.Info,
-                    title = "Something went wrong",
-                    message = state.message,
-                    modifier = Modifier.padding(innerPadding).fillMaxSize()
+                    title = stringResource(R.string.error_title),
+                    message = stringResource(state.messageRes),
+                    modifier = Modifier.fillMaxSize(),
+                    actionText = stringResource(R.string.action_retry),
+                    onActionClick = onRetry
                 )
-            }
 
-            is FavouritesUiState.Success -> {
-                Column(
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .padding(horizontal = Spacing.md)
-                ) {
-                    SectionHeader(text = "Your favourite games")
-                    Spacer(modifier = Modifier.height(Spacing.sm))
-
-                    if (state.favourites.isEmpty()) {
-                        EmptyState(
-                            icon = Icons.Default.Favorite,
-                            title = "No favourites yet",
-                            message = "Tap the heart on any game to save it here.",
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        LazyColumn(
-                            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-                            contentPadding = PaddingValues(bottom = Spacing.md)
-                        ) {
-                            items(state.favourites, key = { it.game.id }) { favourite ->
-                                Column {
-                                    GameCard(
-                                        game = favourite.game,
-                                        isFavourite = true,
-                                        onClick = { onGameClick(favourite.game.id) },
-                                        onFavouriteClick = { onFavouriteClick(favourite.game) }
-                                    )
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = favourite.played,
-                                            onCheckedChange = { onPlayedChange(favourite.game.id, it) }
-                                        )
-                                        Text(
-                                            text = "Played",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
+                is FavouritesUiState.Success -> if (state.favourites.isEmpty()) {
+                    EmptyState(
+                        icon = Icons.Default.Favorite,
+                        title = stringResource(R.string.favourites_empty_title),
+                        message = stringResource(R.string.favourites_empty_message),
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 300.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(Spacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.md)
+                    ) {
+                        item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
+                            SectionHeader(text = stringResource(R.string.favourites_header))
+                        }
+                        items(state.favourites, key = { it.game.id }) { favourite ->
+                            Column(modifier = Modifier.animateItem()) {
+                                GameCard(
+                                    game = favourite.game,
+                                    isFavourite = true,
+                                    onClick = { onGameClick(favourite.game.id) },
+                                    onFavouriteClick = { onFavouriteClick(favourite.game) }
+                                )
+                                PlayedRow(
+                                    played = favourite.played,
+                                    onChange = { onPlayedChange(favourite.game.id, it) }
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+// The whole row is the touch target, not just the small box.
+@Composable
+private fun PlayedRow(played: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = played, role = Role.Checkbox, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked = played, onCheckedChange = null, modifier = Modifier.padding(horizontal = Spacing.sm))
+        Text(
+            text = stringResource(R.string.played),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -169,7 +199,7 @@ private val favourites = listOf(
 @Composable
 private fun PreviewFavourites(state: FavouritesUiState, darkTheme: Boolean = false) {
     GameVaultTheme(darkTheme = darkTheme) {
-        FavouritesScreen(state, {}, {}, {}, { _, _ -> })
+        FavouritesScreen(state, {}, {}, {}, { _, _ -> }, {})
     }
 }
 
@@ -183,9 +213,9 @@ fun FavouritesLoadingPreview() = PreviewFavourites(FavouritesUiState.Loading)
 
 @Preview(showBackground = true)
 @Composable
-fun FavouritesErrorPreview() =
-    PreviewFavourites(FavouritesUiState.Error("Could not load your favourites. Check your connection."))
+fun FavouritesErrorPreview() = PreviewFavourites(FavouritesUiState.Error(R.string.error_load_favourites))
 
 @Preview(showBackground = true)
 @Composable
-fun FavouritesEmptyDarkPreview() = PreviewFavourites(FavouritesUiState.Success(emptyList()), darkTheme = true)
+fun FavouritesEmptyDarkPreview() =
+    PreviewFavourites(FavouritesUiState.Success(emptyList()), darkTheme = true)
