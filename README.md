@@ -219,23 +219,7 @@ cd android-kotlin
 
 ## Building the APK and GitHub Release
 
-To create the debug APK:
-
-1. Open the project terminal.
-2. Run:
-
-```bash
-./gradlew assembleDebug
-```
-
-3. The APK will be created here:
-
-`app/build/outputs/apk/debug/app-debug.apk`
-
-4. Open the GitHub repository.
-5. Go to **Releases → Draft a new release**.
-6. Create a tag, for example `v1.0.0-debug`.
-7. Upload `app-debug.apk` and publish the release.
+https://github.com/ZharylkassynAyan/android-kotlin/releases/tag/v1.0.0-debug
 
 ---
 
