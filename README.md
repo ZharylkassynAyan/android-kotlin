@@ -175,7 +175,6 @@ com.example.gamevault/
 
 ## Screenshots
 
----
 
 <img width="440" height="972" alt="image" src="https://github.com/user-attachments/assets/fd66b68d-9d76-43e0-9573-770e467dcdf4" />
 <img width="427" height="967" alt="image" src="https://github.com/user-attachments/assets/d3b36f19-3bb3-4adb-aac6-a85175d1b5f3" />
@@ -189,7 +188,6 @@ com.example.gamevault/
 
 ## Demo Video
 
----
 
 https://github.com/user-attachments/assets/b82837fb-49be-423c-8a0f-991ef4582369
 
