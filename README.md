@@ -158,6 +158,8 @@ com.example.gamevault/
 │   ├── LocationViewModel.kt
 │   ├── LocationUiState.kt
 │   ├── Login
+
+```
 ---
 
 ## Technologies Used
@@ -201,7 +203,7 @@ service cloud.firestore {
     }
   }
 }
-```
+
 
 ### 3. Download and Build the Project
 
