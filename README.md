@@ -171,6 +171,9 @@ com.example.gamevault/
 - **Retrofit** `2.11.0` + Gson
 - **Room Database** `2.6.1`
 - **Coroutines** `1.10.1`
+---
+
+## Screenshots
 
 ---
 
@@ -184,7 +187,11 @@ com.example.gamevault/
 
 ---
 
-https://github.com/user-attachments/assets/e17c4042-7654-44cb-ada0-7148675b96a7
+## Demo Video
+
+---
+
+https://github.com/user-attachments/assets/b82837fb-49be-423c-8a0f-991ef4582369
 
 ---
 
@@ -232,6 +239,8 @@ cd android-kotlin
 ---
 
 ## Building the APK and GitHub Release
+
+---
 
 https://github.com/ZharylkassynAyan/android-kotlin/releases/tag/v1.0.0-debug
 
